@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dem.Anagrafiche/Dem.Anagrafiche.csproj" />
+    <Project Path="src/Dem.Api/Dem.Api.csproj" />
+    <Project Path="src/Dem.Infrastructure.Oracle/Dem.Infrastructure.Oracle.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dem.Anagrafiche.Tests/Dem.Anagrafiche.Tests.csproj" />
+    <Project Path="tests/Dem.Api.Tests/Dem.Api.Tests.csproj" />
+  </Folder>
+</Solution>

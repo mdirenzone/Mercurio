@@ -1,0 +1,35 @@
+09:55:22 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+09:55:22 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+09:55:22 --> *******************************************
+09:56:51 --> ---------------------------------------------
+09:56:51 --> *** REQUEST RECEIVED, SESSION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+09:56:51 --> *** SESSION ID: omlxuosqhb6k0yqmt6ccmysk
+09:56:51 --> ---------------------------------------------
+09:56:51 --> *** Browser : Chrome ver. 150.0
+09:56:51 --> *** Cookies : Enabled
+09:56:51 --> *** Screen : 1536, 960
+09:56:51 --> *** Platform: WinNT
+09:56:51 --> *** Input : keyboard
+09:56:51 --> ---------------------------------------------
+10:33:50 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+10:33:50 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+10:33:50 --> *******************************************
+10:34:54 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+10:34:54 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+10:34:54 --> *******************************************
+10:36:21 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+10:36:21 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+10:36:21 --> *******************************************
+11:47:39 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+11:47:39 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+11:47:39 --> *******************************************
+12:11:38 --> ---------------------------------------------
+12:11:38 --> *** REQUEST RECEIVED, SESSION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+12:11:38 --> *** SESSION ID: kpyq0j9gmqsxja5nf27oukre
+12:11:38 --> ---------------------------------------------
+12:11:38 --> *** Browser : Chrome ver. 158.0
+12:11:38 --> *** Cookies : Enabled
+12:11:38 --> *** Screen : 1536, 960
+12:11:38 --> *** Platform: WinNT
+12:11:38 --> *** Input : keyboard
+12:11:38 --> ---------------------------------------------

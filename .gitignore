@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+*.rsuser
+
+# Segreti locali. I user secrets di .NET restano fuori dal repository.
+appsettings.*.local.json
+appsettings.Development.local.json
+src/Dem.Api/App_Data/console-options.json
+*.pfx
