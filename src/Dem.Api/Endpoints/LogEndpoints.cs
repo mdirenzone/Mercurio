@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.Catalog;
+using Dem.Api.Auth;
 using Dem.Api.Logs;
 
 namespace Dem.Api.Endpoints;
@@ -7,7 +8,7 @@ public static class LogEndpoints
 {
     public static IEndpointRouteBuilder MapLogEndpoints(this IEndpointRouteBuilder app)
     {
-        var logs = app.MapGroup("/api/logs").WithTags("Log").RequireAuthorization();
+        var logs = app.MapGroup("/api/logs").WithTags("Log").RequireConfiguration();
         logs.MapGet("/", (ApplicationLogService service) => Results.Ok(service.List()));
         logs.MapGet("/content", async (string? name, ApplicationLogService service, CancellationToken cancellationToken) =>
             Results.Ok(new { text = await service.ReadAsync(name, cancellationToken).ConfigureAwait(false) }));

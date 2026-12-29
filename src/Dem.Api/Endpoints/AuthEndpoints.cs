@@ -8,6 +8,8 @@ namespace Dem.Api.Endpoints;
 
 public static class AuthEndpoints
 {
+    private const int NoMercurioUser = 0;
+
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/auth/login", Login)
@@ -60,6 +62,12 @@ public static class AuthEndpoints
                 result = mercurio;
             }
         }
+        else if (result.Status == IdentitySignInStatus.Success && result.User is not null)
+        {
+            var profile = await mercurioUsers.FindProfileAsync(result.User.UserName, cancellationToken)
+                .ConfigureAwait(false);
+            result = WithMercurioRules(result, result.User, profile);
+        }
 
         switch (result.Status)
         {
@@ -85,6 +93,22 @@ public static class AuthEndpoints
         }
     }
 
+    // I ruoli dell'archivio aziendale sono di un'altra applicazione: qui valgono solo le regole Mercurio. L'ID segue le
+    // regole, perché i limiti dell'operatore si leggono per ID utente Mercurio. Se le regole non sono leggibili ci si
+    // ferma: senza ruoli, un operatore risulterebbe senza limiti. Chi non ha un utente Mercurio non deve portarsi dietro
+    // l'ID aziendale: qui verrebbe letto come quello di un altro utente.
+    private static IdentitySignInResult WithMercurioRules(
+        IdentitySignInResult directory,
+        DirectoryUser user,
+        IdentitySignInResult profile) =>
+        profile.Status switch
+        {
+            IdentitySignInStatus.Success when profile.User is not null =>
+                directory with { User = user with { Id = profile.User.Id }, Roles = profile.Roles },
+            IdentitySignInStatus.Unavailable => profile,
+            _ => directory with { User = user with { Id = NoMercurioUser }, Roles = [] },
+        };
+
     private static async Task<IResult> SetInitialPassword(
         SetInitialPasswordRequest? model,
         ClaimsPrincipal principal,
@@ -93,7 +117,7 @@ public static class AuthEndpoints
         CancellationToken cancellationToken)
     {
         var idValue = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!int.TryParse(idValue, out var id))
+        if (!int.TryParse(idValue, out var id) || id <= NoMercurioUser)
         {
             return Results.BadRequest(Fail("Utente non riconosciuto."));
         }

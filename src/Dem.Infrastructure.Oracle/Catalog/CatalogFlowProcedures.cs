@@ -1,4 +1,3 @@
-using System.Net.Sockets;
 using Dem.Anagrafiche.Catalog;
 using Dem.Anagrafiche.Registry;
 using Dem.Infrastructure.Oracle.Data;
@@ -93,6 +92,11 @@ internal sealed partial class CatalogProcedures
             await EnsureLookupsAsync(database, token).ConfigureAwait(false);
             await RejectExtractionWithoutExcelAsync(database, command, token).ConfigureAwait(false);
             var row = await TrackFlowAsync(database, id, token).ConfigureAwait(false);
+            if (!creating)
+            {
+                EnsureUnchanged(row.LastUpd, command.ExpectedLastUpdate);
+            }
+
             ApplyFlow(row, command, creating);
             if (id is null)
             {
@@ -148,7 +152,7 @@ internal sealed partial class CatalogProcedures
             source.MailSubject,
             source.MailBody,
             false,
-            source.IsTest,
+            false,
             source.Schedule,
             source.FlowData.Select(row => row with { Id = null, Password = null, ClearPassword = false }).ToList());
         var created = await SaveFlowAsync(null, copy, true, cancellationToken).ConfigureAwait(false);
@@ -159,6 +163,11 @@ internal sealed partial class CatalogProcedures
             for (var index = 0; index < Math.Min(origin.Count, clones.Count); index++)
             {
                 clones[index].SourcePassword = origin[index].SourcePassword;
+                clones[index].SshKey = origin[index].SshKey;
+                clones[index].FileNameHostProcedure = origin[index].FileNameHostProcedure;
+                clones[index].RecordTypeId ??= origin[index].RecordTypeId;
+                clones[index].DestinationTypeId ??= origin[index].DestinationTypeId;
+                clones[index].FileEncode ??= origin[index].FileEncode;
             }
 
             var connection = await database.Flussi.AsNoTracking().Where(item => item.Id == id).Select(item => item.OracleConnectionString).FirstOrDefaultAsync(token).ConfigureAwait(false);
@@ -173,6 +182,15 @@ internal sealed partial class CatalogProcedures
     public async Task SetFlowActiveAsync(int id, bool active, CancellationToken cancellationToken)
     {
         var row = await gateway.ReadAsync((database, token) => TrackFlowAsync(database, id, token), cancellationToken).ConfigureAwait(false);
+        if (active)
+        {
+            RejectRealExecution("Attivazione flusso.");
+            if (row.IsTest == true)
+            {
+                throw new RegistryConstraintException("Non attivare un flusso con Test ON.");
+            }
+        }
+
         row.Active = active;
         row.LastUpd = DateTime.Now;
         RegistryGateway.TouchUpdate(row, gateway.Stamp());
@@ -182,6 +200,11 @@ internal sealed partial class CatalogProcedures
     public async Task SetFlowTestAsync(int id, bool test, CancellationToken cancellationToken)
     {
         var row = await gateway.ReadAsync((database, token) => TrackFlowAsync(database, id, token), cancellationToken).ConfigureAwait(false);
+        if (test && row.Active == true)
+        {
+            throw new RegistryConstraintException("Il Test ON richiede un flusso disattivo.");
+        }
+
         row.IsTest = test;
         row.LastUpd = DateTime.Now;
         RegistryGateway.TouchUpdate(row, gateway.Stamp());
@@ -219,164 +242,83 @@ internal sealed partial class CatalogProcedures
             return new FlowTestResult(buttonId, label, false, "Il flusso è attivo: le prove restano bloccate.");
         }
 
-        var problems = new List<string>();
-        if (flow.FlowData.Count == 0)
+        if (!flow.IsTest)
         {
-            problems.Add("Manca il flow data.");
+            return new FlowTestResult(buttonId, label, false, "Le prove richiedono Test ON e flusso disattivo.");
         }
 
-        if (buttonId == 5 && !flow.HasOracleConnectionString)
+        if (!AllowRealExecution)
         {
-            var plantHasConnection = await gateway.ReadAsync(async (database, token) =>
-            {
-                var value = await database.Stabilimenti.AsNoTracking().Where(item => item.Id == flow.PlantId).Select(item => item.OracleConnectionString).FirstOrDefaultAsync(token).ConfigureAwait(false);
-                return !string.IsNullOrWhiteSpace(value);
-            }, cancellationToken).ConfigureAwait(false);
-            if (!plantHasConnection)
-            {
-                problems.Add("Né il flusso né lo stabilimento hanno una stringa Oracle.");
-            }
+            return new FlowTestResult(buttonId, label, false, "Esecuzione reale disabilitata.");
         }
 
-        if (buttonId is 1 or 4)
-        {
-            foreach (var row in flow.FlowData)
-            {
-                if (row.TransferTypeId is null or CatalogRules.TransferNd)
-                {
-                    problems.Add("Un flow data non ha il canale.");
-                }
-
-                if (string.IsNullOrWhiteSpace(row.HostProcedure))
-                {
-                    problems.Add("Un flow data non ha la host procedure.");
-                }
-            }
-        }
-
-        var ok = problems.Count == 0;
-        var message = ok ? "Definizione coerente." : string.Join(" ", problems);
-        if (ok && buttonId == 5)
+        if (buttonId == 5)
         {
             var probe = await TestOracleConnectionAsync(id, flow.PlantId, null, cancellationToken).ConfigureAwait(false);
-            ok = probe.Reachable;
-            message = probe.Message;
+            return new FlowTestResult(buttonId, label, probe.Reachable, probe.Message);
         }
 
-        if (ok && buttonId is 1 or 4)
+        var started = DateTime.Now;
+        var retries = await ReadRetryAsync("COUNT_RETRY_TEST", cancellationToken).ConfigureAwait(false);
+        var delay = await ReadRetryAsync("DELAY_RETRY_TEST", cancellationToken).ConfigureAwait(false);
+        for (var attempt = 0; attempt < retries; attempt++)
         {
-            var probes = new List<string>();
-            foreach (var row in flow.FlowData)
+            if (attempt > 0)
             {
-                var probe = await ProbeChannelAsync(row.SourceName, row.TransferTypeId, cancellationToken).ConfigureAwait(false);
-                if (!probe.Ok)
-                {
-                    ok = false;
-                }
-
-                probes.Add(probe.Message);
+                await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
 
-            message = string.Join(" ", probes);
-        }
-
-        var step = HostStepLabel(hostStep);
-        if (step is not null && buttonId is 1 or 2)
-        {
-            message = $"{step}. {message}";
-        }
-
-        await gateway.ReadAsync(async (database, token) =>
-        {
-            database.TestFlusso.Add(new MrcTestFlusso
+            var outcome = await ReadServiceTestAsync(id, buttonId, started, cancellationToken).ConfigureAwait(false);
+            if (outcome is not null)
             {
-                FlowId = id,
-                ButtonId = buttonId,
-                StatusCode = ok ? 1 : 0,
-                Status = ok ? 1 : 0,
-                LastUpd = DateTime.Now,
-            });
-            RegistryGateway.TouchInsert(database.TestFlusso.Local.Last(), gateway.Stamp());
-            await Task.CompletedTask.ConfigureAwait(false);
-            return 0;
-        }, cancellationToken).ConfigureAwait(false);
-        await gateway.SaveAsync(cancellationToken).ConfigureAwait(false);
-        return new FlowTestResult(buttonId, label, ok, message);
+                var step = HostStepLabel(hostStep);
+                var message = step is null ? outcome.Value.Message : step + ". " + outcome.Value.Message;
+                return new FlowTestResult(buttonId, label, outcome.Value.Ok, message);
+            }
+        }
+
+        return new FlowTestResult(buttonId, label, false, "Il servizio non ha restituito l'esito del test.");
     }
+
+    private async Task<int> ReadRetryAsync(string key, CancellationToken cancellationToken)
+    {
+        var raw = await ConfigurationValueAsync(key, cancellationToken).ConfigureAwait(false);
+        if (int.TryParse(raw, out var value) && value > 0)
+        {
+            return value;
+        }
+
+        throw new RegistryConstraintException("Manca la chiave " + key + " in MRC_CONFIGURAZIONI.");
+    }
+
+    private Task<(bool Ok, string Message)?> ReadServiceTestAsync(int flowId, int buttonId, DateTime started, CancellationToken cancellationToken) =>
+        gateway.ReadAsync(async (database, token) =>
+        {
+            var row = await database.TestFlusso.AsNoTracking()
+                .Where(item => item.FlowId == flowId && item.ButtonId == buttonId && item.LastUpd >= started)
+                .OrderByDescending(item => item.LastUpd)
+                .ThenByDescending(item => item.Id)
+                .FirstOrDefaultAsync(token)
+                .ConfigureAwait(false);
+            if (row is null)
+            {
+                return ((bool Ok, string Message)?)null;
+            }
+
+            var ok = row.StatusCode == 1 || row.Status == 1;
+            return (ok, ok ? "Esito servizio." : "Esito servizio negativo.");
+        }, cancellationToken);
 
     private static string? HostStepLabel(int? hostStep) => hostStep switch
     {
         140 => "Elaborazione dati",
         150 => "Inserimento dati DEM",
+        155 => "155",
         160 => "Inserimento dati HOST",
         170 => "Controllo dati HOST",
         180 => "Esecuzione procedura HOST",
         _ => null,
     };
-
-    private static async Task<(bool Ok, string Message)> ProbeChannelAsync(string? source, int? transferTypeId, CancellationToken cancellationToken)
-    {
-        if (!TryChannelEndpoint(source, transferTypeId, out var host, out var port))
-        {
-            return (false, "Manca l'host del canale.");
-        }
-
-        try
-        {
-            using var client = new TcpClient();
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(4));
-            await client.ConnectAsync(host, port, timeout.Token).ConfigureAwait(false);
-            return (true, "Canale raggiungibile.");
-        }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return (false, "Canale non raggiungibile.");
-        }
-        catch (SocketException)
-        {
-            return (false, "Canale non raggiungibile.");
-        }
-    }
-
-    private static bool TryChannelEndpoint(string? source, int? transferTypeId, out string host, out int port)
-    {
-        host = "";
-        port = transferTypeId switch
-        {
-            2 => 22,
-            3 => 993,
-            4 => 445,
-            _ => 21,
-        };
-        if (string.IsNullOrWhiteSpace(source))
-        {
-            return false;
-        }
-
-        var text = source.Trim();
-        if (Uri.TryCreate(text.Contains("://", StringComparison.Ordinal) ? text : "tcp://" + text, UriKind.Absolute, out var uri) && !string.IsNullOrWhiteSpace(uri.Host))
-        {
-            host = uri.Host;
-            if (uri.Port > 0)
-            {
-                port = uri.Port;
-            }
-
-            return true;
-        }
-
-        var colon = text.LastIndexOf(':');
-        if (colon > 0 && int.TryParse(text[(colon + 1)..], out var explicitPort))
-        {
-            host = text[..colon];
-            port = explicitPort;
-            return host.Length > 0;
-        }
-
-        host = text;
-        return true;
-    }
 
     public async Task<FlowConnectionProbe> TestOracleConnectionAsync(int? flowId, int? plantId, string? connectionString, CancellationToken cancellationToken)
     {
@@ -760,7 +702,13 @@ internal sealed partial class CatalogProcedures
             extension = extension[..5];
         }
 
-        var folder = Path.Combine(environment.ContentRootPath, "App_Data", "flow-documents", flowId.ToString());
+        var production = await ProductionFolderAsync(DocumentRoot, cancellationToken).ConfigureAwait(false);
+        if (!FolderWritable(production))
+        {
+            throw new RegistryConstraintException("Gli allegati restano in sola lettura: la cartella MASTER_STORAGE_DOCUMENTS non è scrivibile.");
+        }
+
+        var folder = Path.Combine(production!, flowId.ToString());
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, guid);
         await File.WriteAllBytesAsync(path, content, cancellationToken).ConfigureAwait(false);
@@ -807,12 +755,13 @@ internal sealed partial class CatalogProcedures
         var row = await gateway.ReadAsync(
             (database, token) => database.DocumentiFlusso.AsNoTracking().FirstOrDefaultAsync(item => item.Guid == guid && item.FlowId == flowId && item.Deleted != true, token),
             cancellationToken).ConfigureAwait(false);
-        if (row?.FilePath is null || !File.Exists(row.FilePath))
+        var path = await ResolveDocumentPathAsync(row, flowId, cancellationToken).ConfigureAwait(false);
+        if (path is null)
         {
             return null;
         }
 
-        return (row.Name ?? "allegato", await File.ReadAllBytesAsync(row.FilePath, cancellationToken).ConfigureAwait(false));
+        return (row!.Name ?? "allegato", await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false));
     }
 
     public async Task DeleteDocumentAsync(int flowId, string guid, CancellationToken cancellationToken)
@@ -928,8 +877,6 @@ internal sealed partial class CatalogProcedures
         row.MailBcn = Blank(command.MailBcn);
         row.MailSubject = Blank(command.MailSubject);
         row.MailBody = Blank(command.MailBody);
-        row.Active = creating ? false : command.Active;
-        row.IsTest = command.IsTest;
         row.LastUpd = DateTime.Now;
         row.Deleted ??= false;
         row.Hidden ??= false;
@@ -937,25 +884,46 @@ internal sealed partial class CatalogProcedures
         row.TestStep ??= 0;
         if (creating)
         {
+            row.Active = false;
+            row.IsTest = command.IsTest;
             row.Guid = Guid.NewGuid();
             row.CreationDate = DateTime.Now;
             row.CommonTable = "TB_RX_COMMON";
             row.TestStep = 0;
         }
+        else if (string.IsNullOrWhiteSpace(row.CommonTable))
+        {
+            row.CommonTable = "TB_RX_COMMON";
+        }
     }
 
     private static void ApplyFlowData(MrcDatoFlusso row, FlowDataModel item, int? deliveryTypeId, int index)
     {
+        var created = row.Id == 0;
         var channel = item.TransferTypeId is > 0 and < CatalogRules.TransferNd ? item.TransferTypeId : CatalogRules.TransferNd;
         var reception = deliveryTypeId == CatalogRules.DeliveryRx;
         row.Description = item.Description;
         row.SchemaId = item.SchemaId;
-        row.OutputId = CatalogRules.OutputIdOf(deliveryTypeId, item.OutputId);
+        if (reception || created)
+        {
+            row.OutputId = CatalogRules.OutputIdOf(deliveryTypeId, item.OutputId);
+        }
         row.Progressive = item.Progressive ?? index;
-        row.RecordTypeId = item.RecordTypeId is 1 or 2 or 3 or 6 ? item.RecordTypeId : null;
+        if (item.RecordTypeId is 1 or 2 or 3 or 6)
+        {
+            row.RecordTypeId = item.RecordTypeId;
+        }
+        else if (created)
+        {
+            row.RecordTypeId = null;
+        }
+
         row.MultiHeader = item.MultiHeader;
         row.TransferTypeId = channel;
-        row.DestinationTypeId = reception ? CatalogRules.TransferNd : null;
+        if (created)
+        {
+            row.DestinationTypeId = reception ? CatalogRules.TransferNd : null;
+        }
         row.SourceName = Blank(item.SourceName);
         row.SourcePath = Blank(item.SourcePath);
         row.SourceUsername = Blank(item.SourceUsername);
@@ -973,24 +941,42 @@ internal sealed partial class CatalogProcedures
         row.FileUnique = item.FileUnique;
         row.FileAppend = item.FileAppend;
         row.TrafficLight = reception ? Blank(item.TrafficLight) : row.TrafficLight;
-        row.RemoveNonCompliant = reception && item.RemoveNonCompliant;
-        row.ErrorTypeId = reception ? item.ErrorTypeId : null;
-        row.CheckHost = reception && item.CheckHost;
+        if (reception || created)
+        {
+            row.RemoveNonCompliant = reception && item.RemoveNonCompliant;
+            row.CheckHost = reception && item.CheckHost;
+        }
+
+        row.ErrorTypeId = reception ? item.ErrorTypeId : created ? null : row.ErrorTypeId;
         row.CheckHostProcedure = reception ? Blank(item.CheckHostProcedure) : row.CheckHostProcedure;
         row.HostProcedure = item.HostProcedure;
         row.MailInfoProcedure = Blank(item.MailInfoProcedure);
-        row.Destination = reception ? Blank(item.Destination) : null;
+        row.Destination = reception ? Blank(item.Destination) : created ? null : row.Destination;
         row.MailTo = Blank(item.MailTo);
         row.MailCcn = Blank(item.MailCcn);
         row.MailBcn = Blank(item.MailBcn);
         row.MailSubject = Blank(item.MailSubject);
         row.MailBody = Blank(item.MailBody);
         row.Note = Blank(item.Note);
-        row.LastFieldVariable = reception && item.LastFieldVariable;
-        row.AcceptEmptyFile = !reception && item.AcceptEmptyFile;
-        row.FileEncode = item.FileEncode;
+        if (reception || created)
+        {
+            row.LastFieldVariable = reception && item.LastFieldVariable;
+        }
+
+        if (!reception || created)
+        {
+            row.AcceptEmptyFile = !reception && item.AcceptEmptyFile;
+        }
+        if (item.FileEncode is not null || created)
+        {
+            row.FileEncode = item.FileEncode;
+        }
+
         row.Extraction = item.Extraction;
-        row.Active = true;
+        if (created)
+        {
+            row.Active = true;
+        }
     }
 
     private async Task<int> SaveExtractionRecipientsAsync(int? id, SaveFlow command, int operatorUserId, CancellationToken cancellationToken)
@@ -1010,6 +996,7 @@ internal sealed partial class CatalogProcedures
 
             var flow = await database.Flussi.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id && item.Deleted != true, token).ConfigureAwait(false)
                 ?? throw new RegistryNotFoundException("Flusso non trovato", "Nessun flusso corrisponde all'id richiesto.");
+            EnsureUnchanged(flow.LastUpd, command.ExpectedLastUpdate);
             var rows = await database.DatiFlusso.Where(item => item.FlowId == id && item.Deleted != true).ToListAsync(token).ConfigureAwait(false);
             var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
             var index = 1;
@@ -1041,6 +1028,13 @@ internal sealed partial class CatalogProcedures
             if (errors.Count > 0)
             {
                 throw new RegistryValidationException(errors);
+            }
+
+            var tracked = await database.Flussi.FirstOrDefaultAsync(item => item.Id == id && item.Deleted != true, token).ConfigureAwait(false);
+            if (tracked is not null)
+            {
+                tracked.LastUpd = DateTime.Now;
+                RegistryGateway.TouchUpdate(tracked, gateway.Stamp());
             }
 
             return 0;
@@ -1095,6 +1089,49 @@ internal sealed partial class CatalogProcedures
     {
         var allowed = await AssignedFlowIdsAsync(database, userId, cancellationToken).ConfigureAwait(false);
         return allowed.Contains(flowId);
+    }
+
+    private static void EnsureUnchanged(DateTime? stored, DateTime? expected)
+    {
+        if (expected is null || stored is null || Stamp(stored.Value) != Stamp(expected.Value))
+        {
+            throw new RegistryConstraintException("Il flusso è stato modificato dopo l'apertura. Ricaricare prima di salvare.");
+        }
+    }
+
+    private static DateTime Stamp(DateTime value) =>
+        new(value.Year, value.Month, value.Day, value.Hour, value.Minute, value.Second, DateTimeKind.Unspecified);
+
+    private async Task<string?> ResolveDocumentPathAsync(MrcDocumentoFlusso? row, int flowId, CancellationToken cancellationToken)
+    {
+        if (row is null)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(row.FilePath) && File.Exists(row.FilePath))
+        {
+            return row.FilePath;
+        }
+
+        var production = await ProductionFolderAsync(DocumentRoot, cancellationToken).ConfigureAwait(false);
+        if (!string.IsNullOrWhiteSpace(production) && !string.IsNullOrWhiteSpace(row.FilePath))
+        {
+            var combined = Path.IsPathRooted(row.FilePath) ? row.FilePath : Path.Combine(production, row.FilePath);
+            if (File.Exists(combined))
+            {
+                return combined;
+            }
+
+            var byName = Path.Combine(production, flowId.ToString(), Path.GetFileName(row.FilePath));
+            if (File.Exists(byName))
+            {
+                return byName;
+            }
+        }
+
+        var local = Path.Combine(LocalDocumentFolder(flowId), row.Guid);
+        return File.Exists(local) ? local : null;
     }
 
     private async Task<MrcFlusso> TrackFlowAsync(MercurioDbContext database, int? id, CancellationToken cancellationToken)

@@ -259,7 +259,8 @@ public sealed record SaveFlow(
     bool Active,
     bool IsTest,
     ScheduleForm? Schedule,
-    IReadOnlyList<FlowDataModel>? FlowData);
+    IReadOnlyList<FlowDataModel>? FlowData,
+    DateTime? ExpectedLastUpdate = null);
 
 public sealed record CloneFlow(int? CompanyId, int? PlantId, int? ActorId, int? DocTypeId);
 

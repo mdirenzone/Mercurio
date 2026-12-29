@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { registryGroups } from "@/lib/navigation";
+import { visibleRegistryGroups } from "@/lib/navigation";
 
 export function SectionNav() {
   const pathname = usePathname();
 
   return (
     <nav className="section-nav" aria-label="Sezioni">
-      {registryGroups.map((group) => (
+      {visibleRegistryGroups().map((group) => (
         <div className="nav-group" key={group.id}>
           <p className="nav-kicker">{group.label}</p>
           <ul>

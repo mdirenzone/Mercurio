@@ -11,7 +11,7 @@ public static class CatalogEndpoints
 
     public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app)
     {
-        var schemas = app.MapGroup("/api/schemas").WithTags("Schemi").RequireAuthorization();
+        var schemas = app.MapGroup("/api/schemas").WithTags("Schemi").RequireConfiguration();
         schemas.MapGet("/lookups", async (SchemaService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => Results.Ok(await service.LookupsAsync(cancellationToken).ConfigureAwait(false)), loggerFactory.CreateLogger("Schemas"), "lookup catalogo", cancellationToken).ConfigureAwait(false));
         schemas.MapGet("/", async (SchemaService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
@@ -36,7 +36,7 @@ public static class CatalogEndpoints
             Results.Ok(service.FormatNumber(command.Raw, command.Decimals, command.Thousand, command.DecimalSeparator, command.Minus, command.Factor)));
         schemas.MapGet("/date-sample", (string? pattern, SchemaService service) => Results.Ok(new { sample = service.DateSample(pattern) }));
 
-        var outputs = app.MapGroup("/api/outputs").WithTags("Output").RequireAuthorization();
+        var outputs = app.MapGroup("/api/outputs").WithTags("Output").RequireConfiguration();
         outputs.MapGet("/", async (OutputService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => Results.Ok(await service.ListAsync(cancellationToken).ConfigureAwait(false)), loggerFactory.CreateLogger("Outputs"), "elenco output", cancellationToken).ConfigureAwait(false));
         outputs.MapGet("/{id:int}", async (int id, OutputService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
@@ -50,7 +50,7 @@ public static class CatalogEndpoints
         outputs.MapPost("/{id:int}/active", async (int id, ActiveChange command, OutputService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => { await service.SetActiveAsync(id, command.Active, cancellationToken).ConfigureAwait(false); return Results.NoContent(); }, loggerFactory.CreateLogger("Outputs"), "stato output", cancellationToken).ConfigureAwait(false));
 
-        var flows = app.MapGroup("/api/flows").WithTags("Flussi").RequireAuthorization();
+        var flows = app.MapGroup("/api/flows").WithTags("Flussi").RequireConfiguration();
         flows.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
@@ -156,7 +156,7 @@ public static class CatalogEndpoints
         flows.MapDelete("/{id:int}/documents/{guid}", async (int id, string guid, FlowService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => { await service.DeleteDocumentAsync(id, guid, cancellationToken).ConfigureAwait(false); return Results.NoContent(); }, loggerFactory.CreateLogger("Flows"), "rimozione allegato", cancellationToken).ConfigureAwait(false));
 
-        var templates = app.MapGroup("/api/excel-templates").WithTags("Template Excel").RequireAuthorization();
+        var templates = app.MapGroup("/api/excel-templates").WithTags("Template Excel").RequireConfiguration();
         templates.MapGet("/", async (ExcelTemplateService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => Results.Ok(await service.ListAsync(cancellationToken).ConfigureAwait(false)), loggerFactory.CreateLogger("ExcelTemplates"), "elenco template Excel", cancellationToken).ConfigureAwait(false));
         templates.MapPost("/", async (HttpRequest request, ExcelTemplateService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
@@ -182,13 +182,13 @@ public static class CatalogEndpoints
         templates.MapDelete("/{id:int}", async (int id, ExcelTemplateService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => { await service.DeleteAsync(id, cancellationToken).ConfigureAwait(false); return Results.NoContent(); }, loggerFactory.CreateLogger("ExcelTemplates"), "eliminazione template Excel", cancellationToken).ConfigureAwait(false));
 
-        var counters = app.MapGroup("/api/counters").WithTags("Counter").RequireAuthorization();
+        var counters = app.MapGroup("/api/counters").WithTags("Counter").RequireConfiguration();
         counters.MapGet("/", async (CounterService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => Results.Ok(await service.ListAsync(cancellationToken).ConfigureAwait(false)), loggerFactory.CreateLogger("Counters"), "elenco counter", cancellationToken).ConfigureAwait(false));
         counters.MapPut("/{id:int}", async (int id, UpdateCounter command, CounterService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => { await service.UpdateAsync(id, command, cancellationToken).ConfigureAwait(false); return Results.NoContent(); }, loggerFactory.CreateLogger("Counters"), "aggiornamento progressivo", cancellationToken).ConfigureAwait(false));
 
-        var configurations = app.MapGroup("/api/configurations").WithTags("Configuration").RequireAuthorization();
+        var configurations = app.MapGroup("/api/configurations").WithTags("Configuration").RequireConfiguration();
         configurations.MapGet("/", async (ConfigurationService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(async () => Results.Ok(await service.ListAsync(cancellationToken).ConfigureAwait(false)), loggerFactory.CreateLogger("Configurations"), "elenco configurazioni", cancellationToken).ConfigureAwait(false));
         configurations.MapPut("/{id:int}", async (int id, UpdateConfiguration command, ConfigurationService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>

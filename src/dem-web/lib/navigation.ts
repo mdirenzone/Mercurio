@@ -1,3 +1,5 @@
+import { canConfigure, canManageUsers, canReadMonitoring } from "@/lib/auth";
+
 export type RegistryLink = {
   href: string;
   label: string;
@@ -10,7 +12,13 @@ export type RegistryGroup = {
   items: RegistryLink[];
 };
 
-export const registryGroups: RegistryGroup[] = [
+const monitoring: RegistryGroup = {
+  id: "monitoraggio",
+  label: "Monitoraggio",
+  items: [{ href: "/monitoraggio", label: "Data flows monitoring", hint: "Esito, file e log delle trasmissioni." }],
+};
+
+const registryGroups: RegistryGroup[] = [
   {
     id: "anagrafiche",
     label: "Anagrafiche",
@@ -43,3 +51,11 @@ export const registryGroups: RegistryGroup[] = [
     ],
   },
 ];
+
+/** Legge i ruoli della sessione: va chiamata solo da componenti client, dentro AuthGate. */
+export function visibleRegistryGroups(): RegistryGroup[] {
+  if (!canConfigure()) {
+    return canReadMonitoring() ? [monitoring] : [];
+  }
+  return registryGroups.filter((group) => group.id !== "utenti" || canManageUsers());
+}

@@ -11,31 +11,6 @@ internal sealed class ConfigurationProcedures(RegistryGateway gateway) : IConfig
     public Task<IReadOnlyList<ConfigurationRow>> ListAsync(CancellationToken cancellationToken) =>
         gateway.ReadAsync(async (database, token) =>
         {
-            if (!await database.Configurazioni.AnyAsync(token).ConfigureAwait(false))
-            {
-                var stamp = gateway.Stamp();
-                foreach (var item in ConfigurationCatalog.Items)
-                {
-                    var row = new MrcConfigurazione
-                    {
-                        Id = item.Id,
-                        Sort = item.Sort,
-                        Key = item.Key,
-                        Description = item.Description,
-                        Value = item.Value,
-                        Password = item.Password,
-                        Active = true,
-                        Deleted = false,
-                        Hidden = false,
-                        IsSystem = false,
-                    };
-                    RegistryGateway.TouchInsert(row, stamp);
-                    database.Configurazioni.Add(row);
-                }
-
-                await gateway.SaveAsync(token).ConfigureAwait(false);
-            }
-
             var rows = await database.Configurazioni.AsNoTracking()
                 .Where(row => row.Deleted != true)
                 .OrderBy(row => row.Sort)

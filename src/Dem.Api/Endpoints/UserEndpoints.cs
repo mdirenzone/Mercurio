@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.Users;
+using Dem.Api.Auth;
 
 namespace Dem.Api.Endpoints;
 
@@ -6,7 +7,7 @@ public static class UserEndpoints
 {
     public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        var rules = app.MapGroup("/api/rules").WithTags("Regole").RequireAuthorization();
+        var rules = app.MapGroup("/api/rules").WithTags("Regole").RequireUserManagement();
         rules.MapGet("/", async (UserService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(
                     async () => Results.Ok(await service.ListRulesAsync(cancellationToken).ConfigureAwait(false)),
@@ -15,7 +16,7 @@ public static class UserEndpoints
             .WithName("ListRules")
             .WithSummary("Le quattro regole assegnabili.");
 
-        var group = app.MapGroup("/api/users").WithTags("Utenti").RequireAuthorization();
+        var group = app.MapGroup("/api/users").WithTags("Utenti").RequireUserManagement();
 
         group.MapGet("/", async (UserService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(

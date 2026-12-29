@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.Actors;
+using Dem.Api.Auth;
 
 namespace Dem.Api.Endpoints;
 
@@ -6,7 +7,7 @@ public static class ActorEndpoints
 {
     public static IEndpointRouteBuilder MapActorEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/actors").WithTags("Attori").RequireAuthorization();
+        var group = app.MapGroup("/api/actors").WithTags("Attori").RequireConfiguration();
 
         group.MapGet("/", async (ActorService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(

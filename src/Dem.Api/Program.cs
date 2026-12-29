@@ -22,6 +22,7 @@ builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddAnagrafiche();
 builder.Services.AddUtenti();
+builder.Services.AddMonitoraggio();
 builder.Services.AddOracleInfrastructure(builder.Configuration);
 
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>() ?? new JwtSettings();
@@ -65,6 +66,15 @@ builder.Services
                     title = "Accesso richiesto",
                     detail = "Sessione scaduta o assente.",
                 }).ConfigureAwait(false);
+            },
+            OnForbidden = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return context.Response.WriteAsJsonAsync(new
+                {
+                    title = "Accesso non consentito",
+                    detail = "Il tuo ruolo non può aprire questa sezione.",
+                });
             },
         };
     });
@@ -110,6 +120,7 @@ app.MapUserEndpoints();
 app.MapCatalogEndpoints();
 app.MapLogEndpoints();
 app.MapOptionsEndpoints();
+app.MapMonitoringEndpoints();
 
 app.Run();
 

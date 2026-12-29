@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.ActorPlants;
+using Dem.Api.Auth;
 
 namespace Dem.Api.Endpoints;
 
@@ -6,7 +7,7 @@ public static class ActorPlantEndpoints
 {
     public static IEndpointRouteBuilder MapActorPlantEndpoints(this IEndpointRouteBuilder app)
     {
-        var index = app.MapGroup("/api/actor-plants").WithTags("Associazione attore-stabilimenti").RequireAuthorization();
+        var index = app.MapGroup("/api/actor-plants").WithTags("Associazione attore-stabilimenti").RequireConfiguration();
         index.MapGet("/", async (ActorPlantService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(
                     async () => Results.Ok(await service.ListAsync(cancellationToken).ConfigureAwait(false)),
@@ -15,7 +16,7 @@ public static class ActorPlantEndpoints
             .WithName("ListActorPlants")
             .WithSummary("Attori con gli stabilimenti già legati.");
 
-        var group = app.MapGroup("/api/actors/{code}/plants").WithTags("Associazione attore-stabilimenti").RequireAuthorization();
+        var group = app.MapGroup("/api/actors/{code}/plants").WithTags("Associazione attore-stabilimenti").RequireConfiguration();
 
         group.MapGet("/", async (string code, ActorPlantService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(

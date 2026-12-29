@@ -172,6 +172,7 @@ type Draft = {
   active: boolean;
   isTest: boolean;
   testStep: number;
+  lastUpdate: string | null;
   schedule: Schedule;
   flowData: FlowData[];
 };
@@ -361,6 +362,7 @@ const steps = ["Dati generali", "Pianificazione", "Flow data", "Mapping", "Test"
 const hostSteps = [
   { id: 140, label: "Elaborazione dati" },
   { id: 150, label: "Inserimento dati DEM" },
+  { id: 155, label: "155" },
   { id: 160, label: "Inserimento dati HOST" },
   { id: 170, label: "Controllo dati HOST" },
   { id: 180, label: "Esecuzione procedura HOST" },
@@ -388,6 +390,7 @@ export function FlowsScreen() {
   const [testFile, setTestFile] = useState<File | null>(null);
   const testFileRef = useRef<HTMLInputElement>(null);
   const [cloneOf, setCloneOf] = useState<number | null>(null);
+  const [allowRealExecution, setAllowRealExecution] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -401,6 +404,15 @@ export function FlowsScreen() {
   useEffect(() => {
     dialogRef.current?.setAttribute("closedby", "none");
   });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/options/status", { headers: { Accept: "application/json" }, signal: controller.signal })
+      .then((response) => (response.ok ? (response.json() as Promise<{ allowRealExecution?: boolean }>) : null))
+      .then((status) => setAllowRealExecution(status?.allowRealExecution === true))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   function blankDraft(): Draft {
     return {
@@ -428,6 +440,7 @@ export function FlowsScreen() {
       active: false,
       isTest: false,
       testStep: 0,
+      lastUpdate: null,
       schedule: emptySchedule(),
       flowData: [],
     };
@@ -473,6 +486,7 @@ export function FlowsScreen() {
           ...current,
           manualDelivery: current.deliveryTypeId === 1 ? false : current.manualDelivery,
           active: editingId ? current.active : false,
+          expectedLastUpdate: editingId ? current.lastUpdate : null,
         }),
       });
       const detail = await apiGet<Draft & { flowData: FlowData[]; schedule: Schedule | null }>(`/api/flows/${result.id}`);
@@ -570,7 +584,11 @@ export function FlowsScreen() {
                 label={row.active ? "Disattiva" : "Attiva"}
                 icon="active"
                 onClick={() => {
-                  void apiSend(`/api/flows/${row.id}/active`, { method: "POST", body: JSON.stringify({ active: !row.active }) }).then(() => list.reload());
+                  if (!row.active && !allowRealExecution) {
+                    setNotice("Esecuzione reale disabilitata.");
+                    return;
+                  }
+                  void apiSend(`/api/flows/${row.id}/active`, { method: "POST", body: JSON.stringify({ active: !row.active }) }).then(() => list.reload()).catch((error: unknown) => setNotice(error instanceof ApiError ? error.message : "Aggiornamento dello stato non riuscito."));
                 }}
               />}
               {operatorOnly ? null : <IconAction label="Clona" icon="clone" onClick={() => setCloneOf(row.id)} />}
@@ -820,7 +838,7 @@ export function FlowsScreen() {
                   <div className="catalog-form">
                     <p className="flow-test-banner">Test per verificare la corretta configurazione del flusso.</p>
                     <div className="flow-test-layout">
-                      <fieldset className="flow-test-actions" disabled={operatorOnly || draft.active || !editingId}>
+                      <fieldset className="flow-test-actions" disabled={operatorOnly || draft.active || !draft.isTest || !editingId || !allowRealExecution}>
                         {rx ? (
                           <>
                             <button type="button" className="button button-quiet flow-test-run" onClick={() => void run(1)}>Test gateway</button>
@@ -911,14 +929,14 @@ export function FlowsScreen() {
                     }
                   }}
                 />
-                <button type="button" className="button button-quiet" disabled={operatorOnly || !rx || !editingId} onClick={() => testFileRef.current?.click()}>
+                <button type="button" className="button button-quiet" disabled={operatorOnly || !rx || !editingId || !draft.isTest || draft.active || !allowRealExecution} onClick={() => testFileRef.current?.click()}>
                   Upload file
                 </button>
                 <button type="button" className={draft.isTest ? "button button-quiet flow-flag is-on" : "button button-quiet flow-flag"} disabled={operatorOnly || !editingId || pending} onClick={() => void flipTest()}>
                   <span className="flow-flag-dot" aria-hidden="true" />
                   {draft.isTest ? "Test ON" : "Test OFF"}
                 </button>
-                <button type="button" className={draft.active ? "button button-quiet flow-flag is-on" : "button button-quiet flow-flag"} disabled={operatorOnly || !editingId || pending} onClick={() => void toggleActive()}>
+                <button type="button" className={draft.active ? "button button-quiet flow-flag is-on" : "button button-quiet flow-flag"} disabled={operatorOnly || !editingId || pending || (!draft.active && !allowRealExecution)} onClick={() => void toggleActive()}>
                   <span className="flow-flag-dot" aria-hidden="true" />
                   {draft.active ? "Attivo" : "Disattivo"}
                 </button>
@@ -1001,7 +1019,7 @@ export function FlowsScreen() {
   }
 
   async function run(buttonId: number) {
-    if (!editingId || !draft || draft.active) return;
+    if (!editingId || !draft || draft.active || !draft.isTest || !allowRealExecution) return;
     try {
       const result = await apiSend<{ label: string; ok: boolean; message: string }>(`/api/flows/${editingId}/run-test`, {
         method: "POST",
@@ -1038,6 +1056,10 @@ export function FlowsScreen() {
   async function toggleActive() {
     if (!editingId || !draft) return;
     const next = !draft.active;
+    if (next && !allowRealExecution) {
+      setMessage("Esecuzione reale disabilitata.");
+      return;
+    }
     try {
       await apiSend(`/api/flows/${editingId}/active`, { method: "POST", body: JSON.stringify({ active: next }) });
       setDraft({ ...draft, active: next });

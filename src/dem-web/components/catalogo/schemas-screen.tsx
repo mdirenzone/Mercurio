@@ -396,7 +396,7 @@ export function SchemasScreen() {
 
       <dialog
         ref={dialogRef}
-        className="record-dialog catalog-dialog"
+        className="record-dialog catalog-dialog flow-dialog"
         aria-labelledby="schema-title"
         onCancel={(event) => {
           if (event.target !== event.currentTarget) return;
@@ -411,129 +411,155 @@ export function SchemasScreen() {
               void save();
             }}
           >
-            <header className="dialog-head">
+            <header className="dialog-head flow-dialog-head">
               <h2 id="schema-title">{editingId ? `Schema ${editingId}` : "Nuovo elemento"}</h2>
+              <button type="button" className="flow-dialog-close" aria-label="Chiudi" onClick={closeDialog}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M3.2 3.2 12.8 12.8M12.8 3.2 3.2 12.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </button>
             </header>
             {message ? <p role="status">{message}</p> : null}
-            <div className="catalog-row">
+            <section className="mapping-card" aria-label="Impostazioni schema">
+              <div className="mapping-card-head">
+                <div className="mapping-card-title">
+                  <p>Schema</p>
+                  <h3>Formato e opzioni</h3>
+                </div>
+              </div>
               <label>
                 Descrizione
                 <input required maxLength={255} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} />
               </label>
+              <div className="catalog-row">
+                <label>
+                  Formato
+                  <select
+                    required
+                    value={draft.docFormatId ?? ""}
+                    onChange={(event) => setDraft({ ...draft, docFormatId: event.target.value ? Number(event.target.value) : null })}
+                  >
+                    <option value="">Scegli</option>
+                    {options?.docFormats.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Separatore
+                  <select
+                    required={separatorOn}
+                    disabled={!separatorOn}
+                    value={draft.separatorId ?? ""}
+                    onChange={(event) => setDraft({ ...draft, separatorId: event.target.value ? Number(event.target.value) : null })}
+                  >
+                    <option value=""> </option>
+                    {options?.separators.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Identificatore tipo record
+                  <input maxLength={20} value={draft.recordTypeIdentifier} onChange={(event) => setDraft({ ...draft, recordTypeIdentifier: event.target.value })} />
+                </label>
+              </div>
+              {excelOn ? (
+                <label>
+                  Template Excel
+                  <select
+                    value={draft.excelTemplateId ?? ""}
+                    onChange={(event) => setDraft({ ...draft, excelTemplateId: event.target.value ? Number(event.target.value) : null })}
+                  >
+                    <option value=""> </option>
+                    {options?.excelTemplates.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                  {templateMissing ? <span className="status status-error">Il template Excel collegato non è più disponibile. Scegline un altro.</span> : null}
+                </label>
+              ) : null}
+              <div className="catalog-row">
+                <label>
+                  <input type="checkbox" style={checkboxSize} checked={draft.csvTerminator} onChange={(event) => setDraft({ ...draft, csvTerminator: event.target.checked })} />
+                  Terminatore CSV
+                </label>
+                <label>
+                  <input type="checkbox" style={checkboxSize} checked={draft.hasHeader} onChange={(event) => setDraft({ ...draft, hasHeader: event.target.checked })} />
+                  Intestazione
+                </label>
+              </div>
               <label>
-                Terminatore CSV
-                <input type="checkbox" style={checkboxSize} checked={draft.csvTerminator} onChange={(event) => setDraft({ ...draft, csvTerminator: event.target.checked })} />
+                Nota
+                <input maxLength={255} value={draft.note} onChange={(event) => setDraft({ ...draft, note: event.target.value })} />
               </label>
-            </div>
-            <div className="catalog-row">
-              <label>
-                Formato
+            </section>
+            <section className="mapping-card" aria-label="Importazione da file">
+              <div className="mapping-card-head">
+                <div className="mapping-card-title">
+                  <p>Campi</p>
+                  <h3>Importa da file di esempio</h3>
+                </div>
+              </div>
+              <div className="flow-oracle-row">
+                <label>
+                  File di esempio
+                  <input ref={fileRef} type="file" />
+                </label>
+                <div className="flow-oracle-actions">
+                  <button type="button" className="button button-quiet" onClick={() => void inspect("preview")}>
+                    Controlla e anteprima
+                  </button>
+                  <button type="button" className="button button-quiet" onClick={() => void inspect("propose")}>
+                    Elenco campi
+                  </button>
+                </div>
+              </div>
+              <div className="excel-toolbar excel-toolbar-top">
                 <select
-                  required
-                  value={draft.docFormatId ?? ""}
-                  onChange={(event) => setDraft({ ...draft, docFormatId: event.target.value ? Number(event.target.value) : null })}
-                >
-                  <option value="">Scegli</option>
-                  {options?.docFormats.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Intestazione
-                <input type="checkbox" style={checkboxSize} checked={draft.hasHeader} onChange={(event) => setDraft({ ...draft, hasHeader: event.target.checked })} />
-              </label>
-              <label>
-                Separatore
-                <select
-                  required={separatorOn}
-                  disabled={!separatorOn}
-                  value={draft.separatorId ?? ""}
-                  onChange={(event) => setDraft({ ...draft, separatorId: event.target.value ? Number(event.target.value) : null })}
-                >
-                  <option value=""> </option>
-                  {options?.separators.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Identificatore tipo record
-                <input maxLength={20} value={draft.recordTypeIdentifier} onChange={(event) => setDraft({ ...draft, recordTypeIdentifier: event.target.value })} />
-              </label>
-              <label>
-                Template Excel
-                <select
-                  disabled={!excelOn}
-                  value={draft.excelTemplateId ?? ""}
-                  onChange={(event) => setDraft({ ...draft, excelTemplateId: event.target.value ? Number(event.target.value) : null })}
-                >
-                  <option value=""> </option>
-                  {options?.excelTemplates.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-                {templateMissing ? <span className="status status-error">Il template Excel collegato non è più disponibile. Scegline un altro.</span> : null}
-              </label>
-            </div>
-            <label>
-              Nota
-              <input maxLength={255} value={draft.note} onChange={(event) => setDraft({ ...draft, note: event.target.value })} />
-            </label>
-            <div className="catalog-row">
-              <label>
-                File di esempio
-                <input ref={fileRef} type="file" />
-              </label>
-              <button type="button" className="button button-quiet" onClick={() => void inspect("preview")}>
-                Controlla e anteprima
-              </button>
-              <button type="button" className="button button-quiet" onClick={() => void inspect("propose")}>
-                Elenco campi
-              </button>
-              <select
-                aria-label="Nuovo campo"
-                defaultValue=""
-                onChange={(event) => {
-                  const typeId = Number(event.target.value);
-                  if (!typeId) return;
-                  setDraft({ ...draft, fields: [...draft.fields, emptyField(draft.fields.length + 1, typeId)] });
-                  event.target.value = "";
-                }}
-              >
-                <option value="">Nuovo campo</option>
-                {options?.fieldTypes.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              {draft.hasHeader ? (
-                <select
-                  aria-label="Nuovo campo intestazione"
+                  aria-label="Nuovo campo"
                   defaultValue=""
                   onChange={(event) => {
                     const typeId = Number(event.target.value);
                     if (!typeId) return;
-                    setDraft({ ...draft, headerFields: [...draft.headerFields, emptyField(draft.headerFields.length + 1, typeId)] });
+                    setDraft({ ...draft, fields: [...draft.fields, emptyField(draft.fields.length + 1, typeId)] });
                     event.target.value = "";
                   }}
                 >
-                  <option value="">Nuovo campo intestazione</option>
+                  <option value="">Nuovo campo</option>
                   {options?.fieldTypes.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}
                     </option>
                   ))}
                 </select>
-              ) : null}
-            </div>
+                {draft.hasHeader ? (
+                  <select
+                    aria-label="Nuovo campo intestazione"
+                    defaultValue=""
+                    onChange={(event) => {
+                      const typeId = Number(event.target.value);
+                      if (!typeId) return;
+                      setDraft({ ...draft, headerFields: [...draft.headerFields, emptyField(draft.headerFields.length + 1, typeId)] });
+                      event.target.value = "";
+                    }}
+                  >
+                    <option value="">Nuovo campo intestazione</option>
+                    {options?.fieldTypes.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
+              </div>
+            </section>
             {preview ? (
               <table className="catalog-grid">
                 <caption>Anteprima</caption>
@@ -589,27 +615,26 @@ export function SchemasScreen() {
                 onMove={(from, to) => move("headerFields", from, to)}
               />
             ) : null}
-            <div className="dialog-actions">
-              <button
-                type="button"
-                className="button button-quiet"
-                onClick={() => {
-                  if (editingId === null) {
-                    setDraft({ ...draft, active: !draft.active });
-                    return;
-                  }
-                  const disable = draft.active && window.confirm("Disattivare anche i flussi che usano questo schema?");
-                  void toggleActive(disable);
-                }}
-              >
-                {draft.active ? "Attivo" : "Disattivo"}
-              </button>
-              <button className="button" type="submit" disabled={pending}>
-                Salva
-              </button>
-              <button type="button" className="button button-quiet" onClick={closeDialog}>
-                Chiudi
-              </button>
+            <div className="dialog-actions flow-dialog-bottom">
+              <div className="flow-dialog-footer">
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  onClick={() => {
+                    if (editingId === null) {
+                      setDraft({ ...draft, active: !draft.active });
+                      return;
+                    }
+                    const disable = draft.active && window.confirm("Disattivare anche i flussi che usano questo schema?");
+                    void toggleActive(disable);
+                  }}
+                >
+                  {draft.active ? "Attivo" : "Disattivo"}
+                </button>
+                <button className="button" type="submit" disabled={pending}>
+                  Salva
+                </button>
+              </div>
             </div>
           </form>
         ) : null}

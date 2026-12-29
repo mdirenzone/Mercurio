@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.Plants;
+using Dem.Api.Auth;
 
 namespace Dem.Api.Endpoints;
 
@@ -6,7 +7,7 @@ public static class PlantEndpoints
 {
     public static IEndpointRouteBuilder MapPlantEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/plants").WithTags("Stabilimenti").RequireAuthorization();
+        var group = app.MapGroup("/api/plants").WithTags("Stabilimenti").RequireConfiguration();
 
         group.MapGet("/", async (PlantService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(

@@ -1,4 +1,7 @@
+using Dem.Anagrafiche.Catalog;
 using Dem.Anagrafiche.Users;
+using Dem.Api.Auth;
+using Dem.Api.Logs;
 using Dem.Api.Options;
 
 namespace Dem.Api.Endpoints;
@@ -11,7 +14,7 @@ public static class OptionsEndpoints
             .WithTags("Options")
             .AllowAnonymous();
 
-        var group = app.MapGroup("/api/options").WithTags("Options").RequireAuthorization();
+        var group = app.MapGroup("/api/options").WithTags("Options").RequireConfiguration();
         group.MapGet("/", (ConsoleOptionsService service) => Results.Ok(service.Get()));
         group.MapPut("/", async (SaveConsoleOptions command, ConsoleOptionsService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(
@@ -23,11 +26,12 @@ public static class OptionsEndpoints
                 loggerFactory.CreateLogger("Options"),
                 "salvataggio opzioni",
                 cancellationToken).ConfigureAwait(false));
-        group.MapPost("/test-mail", async (SendTestMail command, ConsoleOptionsService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
+        group.MapPost("/test-mail", async (SendTestMail command, ConsoleOptionsService service, ConfigurationService configurations, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
             await EndpointResults.Run(
                 async () =>
                 {
-                    await service.SendTestMailAsync(command.To, cancellationToken).ConfigureAwait(false);
+                    var rows = await configurations.ListAsync(cancellationToken).ConfigureAwait(false);
+                    await service.SendTestMailAsync(command.To, LogSmtp.From(rows), cancellationToken).ConfigureAwait(false);
                     return Results.NoContent();
                 },
                 loggerFactory.CreateLogger("Options"),
@@ -42,7 +46,8 @@ public static class OptionsEndpoints
                 },
                 loggerFactory.CreateLogger("Options"),
                 "nuovo utente da opzioni",
-                cancellationToken).ConfigureAwait(false));
+                cancellationToken).ConfigureAwait(false))
+            .RequireUserManagement();
         return app;
     }
 }

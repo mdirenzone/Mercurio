@@ -4,12 +4,16 @@ using Dem.Infrastructure.Oracle.Data;
 using Dem.Infrastructure.Oracle.Registry;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace Dem.Infrastructure.Oracle.Catalog;
 
-internal sealed partial class CatalogProcedures(RegistryGateway gateway, IHostEnvironment environment) : ICatalogProcedures
+internal sealed partial class CatalogProcedures(
+    RegistryGateway gateway,
+    IHostEnvironment environment,
+    IOptions<ConsoleRuntimeOptions> runtime) : ICatalogProcedures
 {
-    private const string DocumentRoot = "CONSOLE_FLOW_DOCUMENTS";
+    private const string DocumentRoot = "MASTER_STORAGE_DOCUMENTS";
 
     public Task<CatalogLookups> LookupsAsync(CancellationToken cancellationToken) =>
         gateway.ReadAsync(async (database, token) =>
@@ -466,4 +470,53 @@ internal sealed partial class CatalogProcedures(RegistryGateway gateway, IHostEn
         var text = (description ?? "Copia") + " copia";
         return text.Length <= max ? text : text[..max];
     }
+
+    private bool AllowRealExecution => runtime.Value.AllowRealExecution;
+
+    private void RejectRealExecution(string action)
+    {
+        if (!AllowRealExecution)
+        {
+            throw new RegistryConstraintException(action + " L'esecuzione reale è disabilitata.");
+        }
+    }
+
+    private Task<string?> ConfigurationValueAsync(string key, CancellationToken cancellationToken) =>
+        gateway.ReadAsync(async (database, token) =>
+            await database.Configurazioni.AsNoTracking()
+                .Where(row => row.Deleted != true && row.Key == key)
+                .Select(row => row.Value)
+                .FirstOrDefaultAsync(token)
+                .ConfigureAwait(false),
+            cancellationToken);
+
+    private async Task<string?> ProductionFolderAsync(string key, CancellationToken cancellationToken)
+    {
+        var value = await ConfigurationValueAsync(key, cancellationToken).ConfigureAwait(false);
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
+    private static bool FolderWritable(string? folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            return false;
+        }
+
+        try
+        {
+            var probe = Path.Combine(folder, ".console-write-probe");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private string LocalExcelFolder() => Path.Combine(environment.ContentRootPath, "App_Data", "excel-templates");
+
+    private string LocalDocumentFolder(int flowId) => Path.Combine(environment.ContentRootPath, "App_Data", "flow-documents", flowId.ToString());
 }

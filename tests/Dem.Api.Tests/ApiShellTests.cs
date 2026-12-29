@@ -2,8 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Dem.Api.Auth;
+using Dem.Infrastructure.Oracle.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Dem.Api.Tests;
 
@@ -41,7 +44,7 @@ public sealed class ApiShellTests : IClassFixture<WebApplicationFactory<Program>
     [Fact]
     public async Task Companies_WithoutOracle_ReturnsConfiguredMessageWithoutStack()
     {
-        var client = await CreateAuthenticatedClient();
+        var client = CreateAdministratorClient();
         var response = await client.GetAsync("/api/companies");
         var body = await response.Content.ReadAsStringAsync();
 
@@ -54,7 +57,7 @@ public sealed class ApiShellTests : IClassFixture<WebApplicationFactory<Program>
     [Fact]
     public async Task CreateCompany_RejectsBlankFieldsBeforeAnyProcedure()
     {
-        var client = await CreateAuthenticatedClient();
+        var client = CreateAdministratorClient();
         var response = await client.PostAsJsonAsync(
             "/api/companies",
             new { code = " ", description = "", active = true });
@@ -131,18 +134,12 @@ public sealed class ApiShellTests : IClassFixture<WebApplicationFactory<Program>
         }).CreateClient();
     }
 
-    private async Task<HttpClient> CreateAuthenticatedClient()
+    private HttpClient CreateAdministratorClient()
     {
-        var client = CreateClient(mockLogin: true);
-        var login = await client.PostAsJsonAsync(
-            "/api/auth/login",
-            new { userName = "tester", password = "tester", remember = false });
-        login.EnsureSuccessStatusCode();
-
-        using var document = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
-        var token = document.RootElement.GetProperty("token").GetString();
-        Assert.False(string.IsNullOrWhiteSpace(token));
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var client = CreateClient(mockLogin: false);
+        var login = _factory.Services.GetRequiredService<TokenService>()
+            .Create(new DirectoryUser(1, "tester", null), remember: false, ["ADMINISTRATOR"], "[]", "[]");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.Token);
         return client;
     }
 }

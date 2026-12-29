@@ -10,9 +10,11 @@ namespace Dem.Infrastructure.Oracle;
 
 public sealed class OracleProcedureExecutor(
     IOptions<OracleOptions> options,
+    IOptions<ConsoleRuntimeOptions> runtime,
     ILogger<OracleProcedureExecutor> logger)
 {
     private readonly OracleOptions _options = options.Value;
+    private readonly ConsoleRuntimeOptions _runtime = runtime.Value;
 
     public Task PendingAsync(string? procedureName, string operation, CancellationToken cancellationToken)
     {
@@ -36,6 +38,7 @@ public sealed class OracleProcedureExecutor(
         CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureName);
+        RejectRealExecution();
         await using var connection = await OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = CreateCommand(connection, procedureName);
         bind(command);
@@ -59,6 +62,7 @@ public sealed class OracleProcedureExecutor(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(procedureName);
         ArgumentException.ThrowIfNullOrWhiteSpace(cursorParameterName);
+        RejectRealExecution();
 
         await using var connection = await OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = CreateCommand(connection, procedureName);
@@ -105,6 +109,14 @@ public sealed class OracleProcedureExecutor(
         if (string.IsNullOrWhiteSpace(procedureName))
         {
             throw new ProcedureContractMissingException(operation);
+        }
+    }
+
+    private void RejectRealExecution()
+    {
+        if (!_runtime.AllowRealExecution)
+        {
+            throw new RegistryConstraintException("L'esecuzione reale è disabilitata.");
         }
     }
 

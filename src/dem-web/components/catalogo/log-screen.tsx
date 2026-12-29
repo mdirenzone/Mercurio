@@ -209,16 +209,16 @@ export function LogScreen() {
   return (
     <section className="sheet log-sheet">
       <section className="log-files-panel" aria-labelledby="log-files-title">
-        <h1 id="log-files-title">Log files</h1>
+        <h1 id="log-files-title">File log</h1>
         <div className="log-files-tools">
           <div className="log-picker">
             <input
-              aria-label="Select a log file"
+              aria-label="Seleziona un file log"
               aria-expanded={open}
               aria-controls="log-file-options"
               aria-activedescendant={open && options[highlight] ? `log-option-${options[highlight]}` : undefined}
               role="combobox"
-              placeholder="Select a log file"
+              placeholder="Seleziona un file log"
               autoComplete="off"
               spellCheck={false}
               value={query}
@@ -275,13 +275,13 @@ export function LogScreen() {
             ) : null}
           </div>
           <button type="button" className="button button-quiet" disabled={!selected} onClick={() => setConfirmDelete(true)}>
-            Delete current log file
+            Elimina file log corrente
           </button>
           <button type="button" className="button button-quiet" onClick={reload}>
-            Reload
+            Ricarica
           </button>
           <button type="button" className="button button-quiet" disabled={!selected} onClick={openMail}>
-            Send log by mail
+            Invia log per mail
           </button>
         </div>
       </section>

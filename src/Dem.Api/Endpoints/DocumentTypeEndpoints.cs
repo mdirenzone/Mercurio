@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.DocumentTypes;
+using Dem.Api.Auth;
 
 namespace Dem.Api.Endpoints;
 
@@ -6,7 +7,7 @@ public static class DocumentTypeEndpoints
 {
     public static IEndpointRouteBuilder MapDocumentTypeEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/document-types").WithTags("Tipi documento").RequireAuthorization();
+        var group = app.MapGroup("/api/document-types").WithTags("Tipi documento").RequireConfiguration();
 
         group.MapGet("/", async (DocumentTypeService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(

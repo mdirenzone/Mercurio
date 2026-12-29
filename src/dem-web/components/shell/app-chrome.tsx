@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/shell/auth-gate";
 import { SessionMenu } from "@/components/shell/session-menu";
+import { canConfigure, canManageUsers, canReadMonitoring } from "@/lib/auth";
 
 type OptionsStatus = {
   saved?: boolean;
@@ -18,6 +19,7 @@ export function AppChrome() {
   const inRegistry = pathname.startsWith("/anagrafiche");
   const inCatalog = pathname.startsWith("/configurazione");
   const inUsers = pathname.startsWith("/utenti");
+  const inMonitoring = pathname.startsWith("/monitoraggio");
   const label = user?.businessName || user?.userName;
   const [title, setTitle] = useState<string | null>(null);
 
@@ -73,15 +75,26 @@ export function AppChrome() {
             <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
               Home
             </Link>
-            <Link href="/anagrafiche/aziende" aria-current={inRegistry ? "page" : undefined}>
-              Anagrafiche
-            </Link>
-            <Link href="/configurazione/flussi" aria-current={inCatalog ? "page" : undefined}>
-              Configurazione
-            </Link>
-            <Link href="/utenti" aria-current={inUsers ? "page" : undefined}>
-              Utenti
-            </Link>
+            {canConfigure() ? (
+              <>
+                <Link href="/anagrafiche/aziende" aria-current={inRegistry ? "page" : undefined}>
+                  Anagrafiche
+                </Link>
+                <Link href="/configurazione/flussi" aria-current={inCatalog ? "page" : undefined}>
+                  Configurazione
+                </Link>
+              </>
+            ) : null}
+            {canReadMonitoring() ? (
+              <Link href="/monitoraggio" aria-current={inMonitoring ? "page" : undefined}>
+                Data flows monitoring
+              </Link>
+            ) : null}
+            {canManageUsers() ? (
+              <Link href="/utenti" aria-current={inUsers ? "page" : undefined}>
+                Utenti
+              </Link>
+            ) : null}
           </nav>
           <SessionMenu />
         </div>

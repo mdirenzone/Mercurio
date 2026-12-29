@@ -3,6 +3,7 @@ using Dem.Anagrafiche.Catalog;
 using Dem.Anagrafiche.Actors;
 using Dem.Anagrafiche.Companies;
 using Dem.Anagrafiche.DocumentTypes;
+using Dem.Anagrafiche.Monitoring;
 using Dem.Anagrafiche.Plants;
 using Dem.Anagrafiche.Users;
 using Dem.Infrastructure.Oracle.ActorPlants;
@@ -12,6 +13,7 @@ using Dem.Infrastructure.Oracle.Companies;
 using Dem.Infrastructure.Oracle.Data;
 using Dem.Infrastructure.Oracle.DocumentTypes;
 using Dem.Infrastructure.Oracle.Identity;
+using Dem.Infrastructure.Oracle.Monitoring;
 using Dem.Infrastructure.Oracle.Plants;
 using Dem.Infrastructure.Oracle.Registry;
 using Dem.Infrastructure.Oracle.Users;
@@ -29,6 +31,7 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.Configure<OracleOptions>(configuration.GetSection(OracleOptions.SectionName));
+        services.Configure<ConsoleRuntimeOptions>(configuration.GetSection(ConsoleRuntimeOptions.SectionName));
         services.Configure<IdentityStoreOptions>(configuration.GetSection(IdentityStoreOptions.SectionName));
         services.Configure<MailOptions>(configuration.GetSection(MailOptions.SectionName));
         services.AddSingleton<OracleProcedureExecutor>();
@@ -47,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogProcedures, CatalogProcedures>();
         services.AddScoped<ICounterProcedures, CounterProcedures>();
         services.AddScoped<IConfigurationProcedures, ConfigurationProcedures>();
+        services.AddScoped<IMonitoringProcedures, MonitoringProcedures>();
         services.AddDbContext<MercurioDbContext>((serviceProvider, options) =>
         {
             var connectionString = serviceProvider

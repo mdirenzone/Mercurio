@@ -198,17 +198,17 @@ export function ConfigurationsScreen() {
 
   return (
     <section className="sheet counter-sheet config-sheet" aria-busy={list.state.status === "loading" || pending}>
-      <header className="sheet-head">
-        <h1>Global configurations</h1>
+      <header className="sheet-head" style={{ marginBlockEnd: "0.7rem" }}>
+        <h1>Configurazioni globali</h1>
+        <div className="excel-toolbar" style={{ margin: 0 }}>
+          <button type="button" className="button button-quiet config-autosave" aria-pressed={autosave} onClick={toggleAutosave}>
+            Salvataggio automatico
+          </button>
+          <button type="button" className="button button-quiet" onClick={requestReload}>
+            Ricarica
+          </button>
+        </div>
       </header>
-      <div className="excel-toolbar excel-toolbar-top">
-        <button type="button" className="button button-quiet config-autosave" aria-pressed={autosave} onClick={toggleAutosave}>
-          Autosave
-        </button>
-        <button type="button" className="button button-quiet" onClick={requestReload}>
-          Reload
-        </button>
-      </div>
       {message ? (
         <p className={messageTone === "error" ? "status status-error" : "status"} role={messageTone === "error" ? "alert" : "status"}>
           {message}
@@ -221,7 +221,7 @@ export function ConfigurationsScreen() {
         <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="config-caption">
           <table>
             <caption id="config-caption" className="visually-hidden">
-              Global configurations
+              Configurazioni globali
             </caption>
             <colgroup>
               <col className="config-col-key" />
@@ -249,7 +249,9 @@ export function ConfigurationsScreen() {
                 const masked = isSecret(row);
                 return (
                   <tr key={row.id} className={selectedId === row.id ? "is-selected" : undefined} onClick={() => setSelectedId(row.id)}>
-                    <td className="cell-code">{row.key}</td>
+                    <td className="cell-code" title={row.key} style={{ overflow: "hidden", maxInlineSize: "18rem", inlineSize: "18rem" }}>
+                      <span className="col-label">{row.key}</span>
+                    </td>
                     <td>{row.description}</td>
                     <td
                       className={dirty ? "counter-dirty" : undefined}
@@ -313,7 +315,7 @@ export function ConfigurationsScreen() {
       {autosave ? null : (
         <div className="excel-toolbar">
           <button type="button" className="button" disabled={pending} onClick={() => void saveAll()}>
-            Save all
+            Salva tutto
           </button>
         </div>
       )}

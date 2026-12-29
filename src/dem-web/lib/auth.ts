@@ -27,6 +27,39 @@ export function isOperatorOnly(): boolean {
   return roles.includes("OPERATOR") && !roles.includes("ADMINISTRATOR") && !roles.includes("LOCALADMIN");
 }
 
+function isAdmin(): boolean {
+  return sessionRoles().some((role) => ["ADMINISTRATOR", "LOCALADMIN"].includes(role.toUpperCase()));
+}
+
+/** Come online: Operator e Customer hanno solo Home e monitoraggio, senza Configuration. */
+export function canConfigure(): boolean {
+  return isAdmin();
+}
+
+function hasRole(name: string): boolean {
+  return sessionRoles().some((role) => role.toUpperCase() === name);
+}
+
+/** Il controllo vero è nel server, che limita anche i dati: qui si evita solo di mostrare una voce inutilizzabile. */
+export function canReadMonitoring(): boolean {
+  return isAdmin() || hasRole("OPERATOR") || hasRole("CUSTOMER");
+}
+
+/** Come online: Operator e Customer filtrano solo per attore, senza Company, Plant e Reset. */
+export function canFilterByPlant(): boolean {
+  return isAdmin();
+}
+
+/** Come online: il Customer non ha la colonna Reworks. */
+export function canSeeReworks(): boolean {
+  return isAdmin() || hasRole("OPERATOR");
+}
+
+/** Come online: utenti e regole sono del solo Administrator. */
+export function canManageUsers(): boolean {
+  return sessionRoles().some((role) => role.toUpperCase() === "ADMINISTRATOR");
+}
+
 export type AuthUser = {
   userName?: string;
   businessName?: string;

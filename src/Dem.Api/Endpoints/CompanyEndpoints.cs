@@ -1,4 +1,5 @@
 using Dem.Anagrafiche.Companies;
+using Dem.Api.Auth;
 
 namespace Dem.Api.Endpoints;
 
@@ -6,7 +7,7 @@ public static class CompanyEndpoints
 {
     public static IEndpointRouteBuilder MapCompanyEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/companies").WithTags("Aziende").RequireAuthorization();
+        var group = app.MapGroup("/api/companies").WithTags("Aziende").RequireConfiguration();
 
         group.MapGet("/", async (CompanyService service, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
                 await EndpointResults.Run(

@@ -140,8 +140,13 @@ export function OutputsScreen() {
               void save();
             }}
           >
-            <header className="dialog-head">
+            <header className="dialog-head flow-dialog-head">
               <h2 id="output-title">{editingId ? `Output ${editingId}` : "Nuovo elemento"}</h2>
+              <button type="button" className="flow-dialog-close" aria-label="Chiudi" onClick={close}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M3.2 3.2 12.8 12.8M12.8 3.2 3.2 12.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </button>
             </header>
             {message ? <p role="status">{message}</p> : null}
             <label>
@@ -228,26 +233,25 @@ export function OutputsScreen() {
                 ))}
               </tbody>
             </table>
-            <div className="dialog-actions">
-              <button
-                type="button"
-                className="button button-quiet"
-                onClick={() => {
-                  const next = !draft.active;
-                  setDraft({ ...draft, active: next });
-                  if (editingId) {
-                    void apiSend(`/api/outputs/${editingId}/active`, { method: "POST", body: JSON.stringify({ active: next }) }).then(() => list.reload());
-                  }
-                }}
-              >
-                {draft.active ? "Attivo" : "Disattivato"}
-              </button>
-              <button className="button" type="submit" disabled={pending}>
-                Salva
-              </button>
-              <button type="button" className="button button-quiet" onClick={close}>
-                Chiudi
-              </button>
+            <div className="dialog-actions flow-dialog-bottom">
+              <div className="flow-dialog-footer">
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  onClick={() => {
+                    const next = !draft.active;
+                    setDraft({ ...draft, active: next });
+                    if (editingId) {
+                      void apiSend(`/api/outputs/${editingId}/active`, { method: "POST", body: JSON.stringify({ active: next }) }).then(() => list.reload());
+                    }
+                  }}
+                >
+                  {draft.active ? "Attivo" : "Disattivato"}
+                </button>
+                <button className="button" type="submit" disabled={pending}>
+                  Salva
+                </button>
+              </div>
             </div>
           </form>
         ) : null}

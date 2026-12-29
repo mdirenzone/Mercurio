@@ -1,0 +1,48 @@
+11:52:33 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+11:52:33 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+11:52:33 --> *******************************************
+11:57:45 --> ---------------------------------------------
+11:57:45 --> *** REQUEST RECEIVED, SESSION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+11:57:45 --> *** SESSION ID: d0fu9g46crc3z66zmbk2d6et
+11:57:45 --> ---------------------------------------------
+11:57:45 --> *** Browser : Chrome ver. 158.0
+11:57:45 --> *** Cookies : Enabled
+11:57:45 --> *** Screen : 1536, 960
+11:57:45 --> *** Platform: WinNT
+11:57:45 --> *** Input : keyboard
+11:57:45 --> ---------------------------------------------
+12:03:29 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+12:03:29 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+12:03:29 --> *******************************************
+12:04:27 --> ---------------------------------------------
+12:04:27 --> *** REQUEST RECEIVED, SESSION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+12:04:27 --> *** SESSION ID: d0fu9g46crc3z66zmbk2d6et
+12:04:27 --> ---------------------------------------------
+12:04:27 --> *** Browser : Chrome ver. 158.0
+12:04:27 --> *** Cookies : Enabled
+12:04:27 --> *** Screen : 1536, 960
+12:04:27 --> *** Platform: WinNT
+12:04:27 --> *** Input : keyboard
+12:04:27 --> ---------------------------------------------
+12:06:12 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+12:06:12 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+12:06:12 --> *******************************************
+12:08:02 --> ---------------------------------------------
+12:08:02 --> *** REQUEST RECEIVED, SESSION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+12:08:02 --> *** SESSION ID: d0fu9g46crc3z66zmbk2d6et
+12:08:02 --> ---------------------------------------------
+12:08:02 --> *** Browser : Chrome ver. 158.0
+12:08:02 --> *** Cookies : Enabled
+12:08:02 --> *** Screen : 1536, 960
+12:08:02 --> *** Platform: WinNT
+12:08:02 --> *** Input : keyboard
+12:08:02 --> ---------------------------------------------
+16:52:34 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+16:52:34 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+16:52:34 --> *******************************************
+16:53:13 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+16:53:13 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+16:53:13 --> *******************************************
+16:53:50 --> INIZIALIZZAZIONE ISTANZA LOG SYSTEM
+16:53:50 --> APPLICATION STARTED [DEM_WEB_MANAGEMENT_CONSOLE]
+16:53:50 --> *******************************************

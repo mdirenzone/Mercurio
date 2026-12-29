@@ -4,7 +4,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Dem.Anagrafiche.Registry;
+using Dem.Api.Logs;
 using Dem.Infrastructure.Oracle.Users;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace Dem.Api.Options;
@@ -32,10 +34,10 @@ public sealed partial class ConsoleOptionsService(
         var stored = Read();
         if (stored is null)
         {
-            return new ConsoleStatus(false, null, false, DefaultMaintenanceMessage);
+            return new ConsoleStatus(false, null, false, DefaultMaintenanceMessage, AllowRealExecution());
         }
 
-        return new ConsoleStatus(true, stored.AppTitle, stored.Maintenance, stored.MaintenanceMessage);
+        return new ConsoleStatus(true, stored.AppTitle, stored.Maintenance, stored.MaintenanceMessage, AllowRealExecution());
     }
 
     public ConsoleOptionsModel Get()
@@ -110,7 +112,7 @@ public sealed partial class ConsoleOptionsService(
         }
     }
 
-    public async Task SendTestMailAsync(string? to, CancellationToken cancellationToken)
+    public async Task SendTestMailAsync(string? to, LogSmtp smtp, CancellationToken cancellationToken)
     {
         var address = to?.Trim() ?? "";
         if (!EmailPattern().IsMatch(address))
@@ -124,15 +126,19 @@ public sealed partial class ConsoleOptionsService(
         }
 
         var options = mail.Value;
-        if (string.IsNullOrWhiteSpace(options.Sender) || string.IsNullOrWhiteSpace(options.SmptServer))
+        var sender = First(options.Sender, smtp.Sender);
+        var host = First(options.SmptServer, smtp.Host);
+        var user = First(options.User, smtp.User);
+        var password = string.IsNullOrWhiteSpace(options.User) ? smtp.Password ?? "" : options.Password ?? "";
+        if (string.IsNullOrWhiteSpace(sender) || string.IsNullOrWhiteSpace(host))
         {
             throw new RegistryConstraintException("L'invio della mail non è configurato.");
         }
 
         try
         {
-            using var message = new MailMessage(options.Sender, address, "Mail di test", "Messaggio di prova inviato da Options.");
-            using var client = CreateClient(options);
+            using var message = new MailMessage(sender, address, "Mail di test", "Messaggio di prova inviato da Options.");
+            using var client = CreateClient(host, options.SmtpPortNumber, options.UseSSL, user, password);
             await client.SendMailAsync(message, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OperationCanceledException and not RegistryConstraintException)
@@ -141,6 +147,9 @@ public sealed partial class ConsoleOptionsService(
             throw new RegistryConstraintException("L'invio della mail non è riuscito.");
         }
     }
+
+    private static string First(string? preferred, string? fallback) =>
+        string.IsNullOrWhiteSpace(preferred) ? fallback?.Trim() ?? "" : preferred.Trim();
 
     private Stored? Read()
     {
@@ -166,20 +175,23 @@ public sealed partial class ConsoleOptionsService(
         }
     }
 
+    private bool AllowRealExecution() =>
+        configuration.GetValue("Console:AllowRealExecution", false);
+
     private string FilePath() =>
         Path.Combine(environment.ContentRootPath, "App_Data", "console-options.json");
 
 #pragma warning disable SYSLIB0014
-    private static SmtpClient CreateClient(MailOptions options)
+    private static SmtpClient CreateClient(string host, int port, bool useSsl, string user, string password)
     {
-        var client = new SmtpClient(options.SmptServer, options.SmtpPortNumber > 0 ? options.SmtpPortNumber : 25)
+        var client = new SmtpClient(host, port > 0 ? port : 25)
         {
-            EnableSsl = options.UseSSL,
+            EnableSsl = useSsl,
             DeliveryMethod = SmtpDeliveryMethod.Network,
         };
-        if (!string.IsNullOrWhiteSpace(options.User))
+        if (!string.IsNullOrWhiteSpace(user))
         {
-            client.Credentials = new NetworkCredential(options.User, options.Password ?? "");
+            client.Credentials = new NetworkCredential(user, password);
         }
 
         return client;
@@ -221,7 +233,7 @@ public sealed partial class ConsoleOptionsService(
     }
 }
 
-public sealed record ConsoleStatus(bool Saved, string? AppTitle, bool Maintenance, string MaintenanceMessage);
+public sealed record ConsoleStatus(bool Saved, string? AppTitle, bool Maintenance, string MaintenanceMessage, bool AllowRealExecution);
 
 public sealed record ConsoleOptionsModel(
     string AppTitle,

@@ -66,7 +66,7 @@ internal sealed partial class CatalogProcedures
         await gateway.SaveAsync(cancellationToken).ConfigureAwait(false);
         if (!string.Equals(previous, storedName, StringComparison.Ordinal))
         {
-            DeleteStored(previous);
+            await DeleteStoredAsync(previous, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -90,8 +90,8 @@ internal sealed partial class CatalogProcedures
             return null;
         }
 
-        var path = Physical(row.FileName);
-        if (!File.Exists(path))
+        var path = await ResolveTemplatePathAsync(row.FileName, cancellationToken).ConfigureAwait(false);
+        if (path is null)
         {
             return null;
         }
@@ -152,25 +152,44 @@ internal sealed partial class CatalogProcedures
 
     private async Task<string> WriteTemplateAsync(string fileNameOut, byte[] content, CancellationToken cancellationToken)
     {
+        var folder = await ProductionFolderAsync(ExcelRoot, cancellationToken).ConfigureAwait(false);
+        if (!FolderWritable(folder))
+        {
+            throw new RegistryConstraintException("I template Excel restano in sola lettura: la cartella MASTER_STORAGE_EXCEL_TEMPLATE non è scrivibile.");
+        }
+
         var storedName = Guid.NewGuid().ToString("D") + "_" + fileNameOut;
-        Directory.CreateDirectory(Folder());
-        await File.WriteAllBytesAsync(Physical(storedName), content, cancellationToken).ConfigureAwait(false);
+        Directory.CreateDirectory(folder!);
+        await File.WriteAllBytesAsync(Path.Combine(folder!, Path.GetFileName(storedName)), content, cancellationToken).ConfigureAwait(false);
         return storedName;
     }
 
-    private string Folder() => Path.Combine(environment.ContentRootPath, "App_Data", "excel-templates");
+    private async Task<string?> ResolveTemplatePathAsync(string storedName, CancellationToken cancellationToken)
+    {
+        var file = Path.GetFileName(storedName);
+        var production = await ProductionFolderAsync(ExcelRoot, cancellationToken).ConfigureAwait(false);
+        if (!string.IsNullOrWhiteSpace(production))
+        {
+            var path = Path.Combine(production, file);
+            if (File.Exists(path))
+            {
+                return path;
+            }
+        }
 
-    private string Physical(string storedName) => Path.Combine(Folder(), Path.GetFileName(storedName));
+        var local = Path.Combine(LocalExcelFolder(), file);
+        return File.Exists(local) ? local : null;
+    }
 
-    private void DeleteStored(string? storedName)
+    private async Task DeleteStoredAsync(string? storedName, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(storedName))
         {
             return;
         }
 
-        var path = Physical(storedName);
-        if (File.Exists(path))
+        var path = await ResolveTemplatePathAsync(storedName, cancellationToken).ConfigureAwait(false);
+        if (path is not null && File.Exists(path))
         {
             File.Delete(path);
         }

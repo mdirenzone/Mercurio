@@ -8,10 +8,10 @@ const links = [
   { href: "/configurazione/output", label: "Output" },
   { href: "/configurazione/schemi", label: "Schemi" },
   { href: "/configurazione/template-excel", label: "Template Excel" },
-  { href: "/configurazione/counter", label: "Counter" },
-  { href: "/configurazione/config", label: "Configuration" },
+  { href: "/configurazione/counter", label: "Contatori" },
+  { href: "/configurazione/config", label: "Configurazioni globali" },
   { href: "/configurazione/log", label: "Log" },
-  { href: "/configurazione/options", label: "Options" },
+  { href: "/configurazione/options", label: "Opzioni" },
 ];
 
 export function CatalogNav() {

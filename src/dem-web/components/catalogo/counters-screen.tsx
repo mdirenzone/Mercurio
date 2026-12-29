@@ -210,25 +210,25 @@ export function CountersScreen() {
   return (
     <section className="sheet counter-sheet" aria-busy={list.state.status === "loading" || pending}>
       <header className="sheet-head">
-        <h1>Counter</h1>
+        <h1>Contatori</h1>
         <p className="counter-hint">Clicca il progressivo per modificarlo.</p>
       </header>
       <div className="counter-toolbar">
         <button type="button" className="button button-quiet" onClick={() => list.reload()}>
-          Reload
+          Ricarica
         </button>
         <div className="counter-toolbar-end">
           <button type="button" className="button button-quiet" onClick={() => window.print()}>
-            Print
+            Stampa
           </button>
           <button type="button" className="button button-quiet" disabled={!canExport} onClick={() => exportRows("xml", sorted)}>
-            To XML
+            XML
           </button>
           <button type="button" className="button button-quiet" disabled={!canExport} onClick={() => exportRows("xls", sorted)}>
-            To Excel
+            Excel
           </button>
           <button type="button" className="button button-quiet" disabled={!canExport} onClick={() => exportRows("csv", sorted)}>
-            To CSV
+            CSV
           </button>
         </div>
       </div>
@@ -239,19 +239,19 @@ export function CountersScreen() {
       ) : null}
       {list.state.status === "loading" && !rows ? <RegistryStatus status="loading" /> : null}
       {list.state.status === "error" ? <RegistryStatus status="error" message={list.state.message} /> : null}
-      {list.state.status === "ready" && rows && rows.length === 0 ? <RegistryStatus status="empty" message="Nessun counter." /> : null}
+      {list.state.status === "ready" && rows && rows.length === 0 ? <RegistryStatus status="empty" message="Nessun contatore." /> : null}
       {rows && rows.length > 0 ? (
         <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="counter-caption">
           <table>
             <caption id="counter-caption" className="visually-hidden">
-              Counter
+              Contatori
             </caption>
             <colgroup>
               <col className="counter-col-id" />
               <col className="counter-col-plant" />
               <col className="counter-col-actor" />
-              <col className="counter-col-doc" />
-              <col className="counter-col-progr" />
+              <col className="counter-col-doc" style={{ width: "12rem" }} />
+              <col className="counter-col-progr" style={{ width: "11rem" }} />
             </colgroup>
             <thead>
               <tr>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, apiSend } from "@/lib/api";
+import { canManageUsers } from "@/lib/auth";
 import { useResource } from "@/lib/use-resource";
 import { RegistryStatus } from "@/components/anagrafiche/registry-table";
 
@@ -283,14 +284,14 @@ export function OptionsScreen() {
 
   return (
     <section className="sheet options-sheet" aria-busy={saving}>
-      <h1>Strumenti di configurazione e manutenzione dell&apos;applicazione WEB</h1>
+      <h1 style={{ marginBottom: "1.25rem" }}>Strumenti di configurazione e manutenzione dell&apos;applicazione WEB</h1>
       <RegistryStatus
         status={list.state.status === "ready" ? "ready" : list.state.status === "error" ? "error" : "loading"}
         message={list.state.status === "error" ? list.state.message : undefined}
       />
       {fetched ? (
         <>
-          <div className="options-body">
+          <div className="options-body" style={{ marginTop: "0.5rem" }}>
             <div className="options-row">
               <label htmlFor="txtAppTitle">Titolo applicazione</label>
               <div className="options-control">
@@ -298,25 +299,25 @@ export function OptionsScreen() {
               </div>
             </div>
             <div className="options-row">
-              <label htmlFor="TextFieldLogFolderPath">Path Log folder</label>
+              <label htmlFor="TextFieldLogFolderPath">Percorso cartella log</label>
               <div className="options-control">
                 <input id="TextFieldLogFolderPath" value={logFolder} onChange={(event) => setLogFolder(event.target.value)} />
               </div>
             </div>
             <div className="options-row">
-              <label htmlFor="TextFieldDocumentsFolderPath">Path documents folder</label>
+              <label htmlFor="TextFieldDocumentsFolderPath">Percorso cartella documenti</label>
               <div className="options-control">
                 <input id="TextFieldDocumentsFolderPath" value={documentsFolder} onChange={(event) => setDocumentsFolder(event.target.value)} />
               </div>
             </div>
             <div className="options-row">
-              <label htmlFor="TextFieldAllegatiFolderPath">Path attachments folder</label>
+              <label htmlFor="TextFieldAllegatiFolderPath">Percorso cartella allegati</label>
               <div className="options-control">
                 <input id="TextFieldAllegatiFolderPath" value={attachmentsFolder} onChange={(event) => setAttachmentsFolder(event.target.value)} />
               </div>
             </div>
             <div className="options-row">
-              <span id="chkMaintenance-label">Maintenance mode</span>
+              <span id="chkMaintenance-label">Modalità manutenzione</span>
               <div className="options-control">
                 <input
                   id="chkMaintenance"
@@ -328,13 +329,13 @@ export function OptionsScreen() {
               </div>
             </div>
             <div className="options-row">
-              <label htmlFor="txtMaintenanceMessage">Maintenance message</label>
+              <label htmlFor="txtMaintenanceMessage">Messaggio di manutenzione</label>
               <div className="options-control">
                 <input id="txtMaintenanceMessage" value={maintenanceMessage} onChange={(event) => setMaintenanceMessage(event.target.value)} />
               </div>
             </div>
             <div className="options-row">
-              <label htmlFor="txtTimeToRepeatTasks">Repeat scheduled tasks every (0 disabled)</label>
+              <label htmlFor="txtTimeToRepeatTasks">Ripeti le attività pianificate ogni (0 = disabilitato)</label>
               <div className="options-control">
                 <input
                   id="txtTimeToRepeatTasks"
@@ -381,7 +382,7 @@ export function OptionsScreen() {
                 <button type="button" className="button button-quiet options-spin" aria-label="Diminuisci" onClick={() => spin(-1)}>
                   −
                 </button>
-                <span className="options-unit">sec.      (requires restart iis service)</span>
+                <span className="options-unit">sec. (richiede il riavvio del servizio IIS)</span>
                 {repeatError ? (
                   <p className="field-error options-error" role="alert">
                     {repeatError}
@@ -401,7 +402,7 @@ export function OptionsScreen() {
                   Send test mail
                 </button>
                 <label htmlFor="txtTargetMail">
-                  To
+                  A
                   <input id="txtTargetMail" className="options-mail" aria-invalid={mailError ? true : undefined} value={testMailTo} onChange={(event) => { setTestMailTo(event.target.value); setMailError(null); }} />
                 </label>
                 {mailError ? (
@@ -411,34 +412,36 @@ export function OptionsScreen() {
                 ) : null}
               </div>
             </div>
-            <div className="options-actions">
-              <button type="button" className="button button-quiet" onClick={requestUser}>
-                Create new user
-              </button>
-              <div className="options-inline">
-                <label htmlFor="txtNewUserName">
-                  Username
-                  <input id="txtNewUserName" className="options-user" autoComplete="off" aria-invalid={userError ? true : undefined} value={username} onChange={(event) => { setUsername(event.target.value); setUserError(null); }} />
-                </label>
-                <label htmlFor="txtNewPassword">
-                  Password
-                  <input id="txtNewPassword" className="options-password" type={showPassword ? "text" : "password"} autoComplete="off" aria-invalid={passwordError ? true : undefined} value={password} onChange={(event) => { setPassword(event.target.value); setPasswordError(null); }} />
-                  <button type="button" className="button button-quiet" aria-pressed={showPassword} onClick={() => setShowPassword((current) => !current)}>
-                    {showPassword ? "Nascondi" : "Mostra"}
-                  </button>
-                </label>
+            {canManageUsers() ? (
+              <div className="options-actions">
+                <button type="button" className="button button-quiet" onClick={requestUser}>
+                  Create new user
+                </button>
+                <div className="options-inline">
+                  <label htmlFor="txtNewUserName">
+                    Nome utente
+                    <input id="txtNewUserName" className="options-user" autoComplete="off" aria-invalid={userError ? true : undefined} value={username} onChange={(event) => { setUsername(event.target.value); setUserError(null); }} />
+                  </label>
+                  <label htmlFor="txtNewPassword">
+                    Password
+                    <input id="txtNewPassword" className="options-password" type={showPassword ? "text" : "password"} autoComplete="off" aria-invalid={passwordError ? true : undefined} value={password} onChange={(event) => { setPassword(event.target.value); setPasswordError(null); }} />
+                    <button type="button" className="button button-quiet" aria-pressed={showPassword} onClick={() => setShowPassword((current) => !current)}>
+                      {showPassword ? "Nascondi" : "Mostra"}
+                    </button>
+                  </label>
+                </div>
+                {userError ? (
+                  <p className="field-error options-error" role="alert">
+                    {userError}
+                  </p>
+                ) : null}
+                {passwordError ? (
+                  <p className="field-error options-error" role="alert">
+                    {passwordError}
+                  </p>
+                ) : null}
               </div>
-              {userError ? (
-                <p className="field-error options-error" role="alert">
-                  {userError}
-                </p>
-              ) : null}
-              {passwordError ? (
-                <p className="field-error options-error" role="alert">
-                  {passwordError}
-                </p>
-              ) : null}
-            </div>
+            ) : null}
             {createdUser ? (
               <p className="status" role="status">
                 Utente {createdUser} creato. Non ha regole: assegnalle da <Link href="/utenti">Utenti</Link>.
