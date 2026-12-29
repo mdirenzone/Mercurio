@@ -1,0 +1,89 @@
+{
+   "companyCode": "01",
+   "priority": 3,
+   "workflowCode": "INV01",
+   "sourceResourceKey": "FATTURA_CODETEX",
+   "item": {
+      "invoiceDate": "2026-11-10",
+      "invoiceType": "service_invoice",
+      "invoiceReason": "service_invoice",
+      "businessPartnerCode": "10000933",
+      "referenceDocuments": [
+         {
+            "documentType": "doc_accessorio",
+            "documentNumber": "KEY_DOC_001",
+            "documentDate": "2026-11-10"
+         }
+      ],
+      "lines": [
+         {
+            "lineNumber": 1,
+            "serviceCode": "CODE01",
+            "quantityUom": "MT",
+            "quantity": 20,
+            "unitPrice": 30,
+            "currency": "EUR",
+            "costAssignmentDetails": {
+               "assignmentRule": "doc",
+               "assignmentDriver": [
+                  {
+                     "driverCode": "doc",
+                     "driverValue": "DISTINTA001"
+                  }
+               ]
+            }
+         },
+         {
+            "lineNumber": 2,
+            "serviceCode": "CODE02",
+            "quantityUom": "MT",
+            "quantity": 20,
+            "unitPrice": 35,
+            "currency": "EUR",
+            "costAssignmentDetails": {
+               "assignmentRule": "doc",
+               "assignmentDriver": [
+                  {
+                     "driverCode": "doc",
+                     "driverValue": "DISTINTA001"
+                  }
+               ]
+            }
+         },
+         {
+            "lineNumber": 3,
+            "serviceCode": "CODE01",
+            "quantityUom": "MT",
+            "quantity": 10,
+            "unitPrice": 30,
+            "currency": "EUR",
+            "costAssignmentDetails": {
+               "assignmentRule": "doc",
+               "assignmentDriver": [
+                  {
+                     "driverCode": "doc",
+                     "driverValue": "DISTINTA002"
+                  }
+               ]
+            }
+         },
+         {
+            "lineNumber": 4,
+            "serviceCode": "CODE03",
+            "quantityUom": "MT",
+            "quantity": 10,
+            "unitPrice": 60,
+            "currency": "EUR",
+            "costAssignmentDetails": {
+               "assignmentRule": "doc",
+               "assignmentDriver": [
+                  {
+                     "driverCode": "doc",
+                     "driverValue": "DISTINTA002"
+                  }
+               ]
+            }
+         }
+      ]
+   }
+}

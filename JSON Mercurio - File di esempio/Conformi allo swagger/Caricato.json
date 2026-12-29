@@ -1,0 +1,12 @@
+{
+   "companyCode": "01",
+   "priority": 3,
+   "workflowCode": "REC01",
+   "sourceResourceKey": "CONTA000",
+   "parentResourceId": "123",
+   "item": {
+      "arrived": true,
+      "completed": false,
+      "receivedOpenStockItems": []
+   }
+}

@@ -1,0 +1,63 @@
+{
+   "companyCode": "01",
+   "priority": 3,
+   "workflowCode": "REC01",
+   "sourceResourceKey": "CONTA002",
+   "parentResourceId": "123",
+   "item": {
+      "arrived": true,
+      "completed": true,
+      "receivedOpenStockItems": [
+         {
+            "skuCode": "X000000000001",
+            "storageLocation": {
+               "plantCode": "PF002",
+               "locationCode": "MF03UF01"
+            },
+            "receivedQuantity": 10,
+            "traceabilityDetails": [
+               {
+                  "quantity": 10,
+                  "referenceType": "serial_number",
+                  "referenceValue": "XC00000000001",
+                  "serialAdditionalAttributes": [
+                     {
+                        "attributeCode": "nuance",
+                        "stringValue": "XXX"
+                     },
+                     {
+                        "attributeCode": "altezzaRiscontrata",
+                        "numberValue": 5
+                     },
+                     {
+                        "attributeCode": "distinta",
+                        "stringValue": "DISTINTA002"
+                     },
+                     {
+                        "attributeCode": "dataDistinta",
+                        "stringValue": "2026-11-10"
+                     },
+                     {
+                        "attributeCode": "giudizio",
+                        "stringValue": "Z"
+                     },
+                     {
+                        "attributeCode": "restringimentoTrama",
+                        "numberValue": 5
+                     },
+                     {
+                        "attributeCode": "accorciamentoOrdito",
+                        "numberValue": 5
+                     },
+                     {
+                        "attributeCode": "bonificoRiscontrato",
+                        "numberValue": 5
+                     }
+                  ]
+               }
+            ],
+            "inboundShipmentLineNumber": 1
+         }
+      ]
+   }
+}

@@ -1,0 +1,17 @@
+{
+   "companyCode":"S01",
+   "priority":3,
+   "workflowCode":"REC01",
+   "sourceResourceKey":"CONTA000",
+   "parentResourceId":"S01-M01-2026-01-1",
+   "item":{
+      "arrived":true,
+      "completed":false
+   }
+}
+
+
+
+
+
+

@@ -1,0 +1,40 @@
+{
+   "companyCode": "01",
+   "priority": 3,
+   "workflowCode": "MOV01",
+   "sourceResourceKey": "BOLLA_CODETEX",
+   "item": {
+      "lines": [
+         {
+            "lineNumber": 1,
+            "skuCode": "XA00000000001",
+            "quantityUom": "MT",
+            "quantity": 15
+         },
+         {
+            "lineNumber": 2,
+            "skuCode": "XB00000000001",
+            "quantityUom": "MT",
+            "quantity": 5
+         },
+         {
+            "lineNumber": 3,
+            "skuCode": "XC00000000001",
+            "quantityUom": "MT",
+            "quantity": 10
+         }
+      ],
+      "plantCode": "PF002",
+      "movementDate": "2026-11-10",
+      "movementType": "transfer",
+      "movementReason": "8",
+      "storageLocation": {
+         "plantCode": "PF002",
+         "locationCode": "MF03UF01"
+      },
+      "destinationStorageLocation": {
+         "plantCode": "WHSCDX",
+         "locationCode": "MGCDXCDXCHK"
+      }
+   }
+}
