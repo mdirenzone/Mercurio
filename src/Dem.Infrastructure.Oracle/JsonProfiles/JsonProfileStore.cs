@@ -82,6 +82,30 @@ internal sealed class JsonProfileStore(RegistryGateway gateway) : IJsonProfileSt
             },
             cancellationToken);
 
+    public Task<IReadOnlyList<JsonActiveProfile>> ActiveAsync(int direction, int limit, CancellationToken cancellationToken) =>
+        gateway.QueryAsync<IReadOnlyList<JsonActiveProfile>>(
+            async (database, token) => await (
+                from version in database.JsonVersioni.AsNoTracking()
+                where version.Status == JsonVersionState.Active
+                join profile in database.JsonProfili on version.ProfileId equals profile.Id
+                where profile.Deleted != true && profile.DeliveryTypeId == direction
+                orderby version.ActivatedAt descending
+                select new JsonActiveProfile(profile.Id, profile.Name, version.Document))
+                .Take(limit).ToListAsync(token).ConfigureAwait(false),
+            cancellationToken);
+
+    public Task<IReadOnlyList<JsonFlowUse>> FlowsUsingAsync(int schemaId, CancellationToken cancellationToken) =>
+        gateway.QueryAsync<IReadOnlyList<JsonFlowUse>>(
+            async (database, token) => await (
+                from data in database.DatiFlusso.AsNoTracking()
+                where data.SchemaId == schemaId && data.Deleted != true
+                join flow in database.Flussi on data.FlowId equals (int?)flow.Id
+                where flow.Deleted != true
+                orderby flow.Id, data.Progressive
+                select new JsonFlowUse(flow.Id, flow.Description, flow.Active != false, data.Description, data.SourcePath, data.KeyFile, data.FileAppend == 3))
+                .ToListAsync(token).ConfigureAwait(false),
+            cancellationToken);
+
     public Task<bool> SchemaExistsAsync(int schemaId, CancellationToken cancellationToken) =>
         gateway.QueryAsync(
             async (database, token) => await database.Schemi.AsNoTracking().CountAsync(row => row.Id == schemaId && row.Deleted != true, token).ConfigureAwait(false) > 0,

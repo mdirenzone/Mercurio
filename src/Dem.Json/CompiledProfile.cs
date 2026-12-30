@@ -46,7 +46,7 @@ internal sealed class CompiledProfile
         };
     }
 
-    private static CompiledSource Compile(ValueSource source) =>
+    internal static CompiledSource Compile(ValueSource source) =>
         new(source.Level, JsonPointer.Parse(source.Path), [.. (source.Lookups ?? []).Select(lookup => new CompiledLookup(JsonPointer.Parse(lookup.List), [.. lookup.Where.Select(Compile)]))]);
 
     private static CompiledCondition Compile(Condition condition) =>

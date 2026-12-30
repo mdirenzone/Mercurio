@@ -6,6 +6,9 @@ public sealed record JsonDraftContent(byte[] Document, string Fingerprint, int? 
 
 public sealed record JsonStoredVersion(JsonProfileVersion Version, byte[] Document);
 
+/// <summary>Contenuto della versione attiva di un profilo.</summary>
+public sealed record JsonActiveProfile(int Id, string Name, byte[] Document);
+
 public sealed record JsonStoredContract(JsonContractSummary Contract, byte[] Document);
 
 /// <summary>
@@ -19,6 +22,12 @@ public interface IJsonProfileStore
     Task<JsonProfileDetail?> FindAsync(int id, CancellationToken cancellationToken);
 
     Task<JsonStoredVersion?> FindVersionAsync(int id, int number, CancellationToken cancellationToken);
+
+    /// <summary>Versioni attive di una direzione, dalla più recente: insegnano all'assistente gli abbinamenti già confermati.</summary>
+    Task<IReadOnlyList<JsonActiveProfile>> ActiveAsync(int direction, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Flussi di Mercurio che usano lo schema.</summary>
+    Task<IReadOnlyList<JsonFlowUse>> FlowsUsingAsync(int schemaId, CancellationToken cancellationToken);
 
     Task<bool> SchemaExistsAsync(int schemaId, CancellationToken cancellationToken);
 

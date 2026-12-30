@@ -1,0 +1,425 @@
+.json-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  padding-block: 0.2rem 1rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.json-body[aria-busy="true"] {
+  cursor: progress;
+}
+
+.json-sheet a.button-quiet {
+  border: 1px solid var(--a-200);
+  background: #fff;
+  color: var(--teal-ink);
+  box-shadow: none;
+}
+
+.json-steps {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.json-steps button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  padding: 0.25rem 0.85rem 0.25rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.json-steps button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.65;
+}
+
+.json-steps button span {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: var(--a-100);
+  font-size: 0.85rem;
+}
+
+.json-steps button.is-current {
+  border-color: var(--a-500);
+  background: var(--a-50);
+}
+
+.json-steps button.is-current span {
+  background: var(--a-600);
+  color: #fff;
+}
+
+.json-steps button.is-done span {
+  background: #e7f6ec;
+  color: #157a3a;
+}
+
+.json-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.json-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.7rem;
+}
+
+.json-fields label,
+.json-body label,
+.json-dialog label {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+.json-dialog {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+
+.json-body .button-quiet,
+.json-dialog .button-quiet {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.json-body .button-quiet[aria-pressed="true"] {
+  border-color: var(--a-500);
+  background: var(--a-100);
+}
+
+.json-checks,
+.json-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  align-items: center;
+}
+
+:is(.json-body, .json-dialog) :is(.json-checks, .json-choice) label,
+:is(.json-body, .json-dialog) .json-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+:is(.json-body, .json-dialog) input:is([type="checkbox"], [type="radio"]) {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 1.1rem;
+  accent-color: var(--a-600);
+}
+
+.json-rows {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.json-body .json-rows label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  cursor: pointer;
+}
+
+.json-body .json-rows label:has(input:checked) {
+  border-color: var(--a-500);
+  background: var(--a-50);
+}
+
+.json-rows small,
+.json-mapping small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.json-files,
+.json-sources,
+.json-unused {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.json-files li,
+.json-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+}
+
+:is(.json-files, .json-sources) .button {
+  margin-inline-start: auto;
+}
+
+.json-sample {
+  color: var(--teal-ink);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.85rem;
+}
+
+/* Scorre la pagina, non la tabella: due barre una dentro l'altra confondono. */
+.json-tall.mapping-scroll {
+  max-height: none;
+}
+
+.json-mapping {
+  table-layout: auto;
+}
+
+.json-mapping td:first-child strong {
+  white-space: nowrap;
+}
+
+.json-pick {
+  max-height: 17rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+:is(.json-body, .json-dialog) .mapping-table :is(th, td) {
+  padding: 0.5rem 0.75rem;
+}
+
+.json-dialog .mapping-table td,
+.json-mapping td {
+  white-space: normal;
+}
+
+.json-mapping .json-place {
+  min-width: 15rem;
+}
+
+.json-mapping select {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.json-group td {
+  background: #f7f9fc;
+}
+
+.json-pick-actions {
+  text-align: end;
+}
+
+.json-pick-actions .button + .button {
+  margin-inline-start: 0.4rem;
+}
+
+.mapping-table td.json-pick-actions {
+  white-space: nowrap;
+}
+
+.json-state {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.45rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.json-state.is-ok {
+  background: #e7f6ec;
+  color: #14672f;
+}
+
+.json-state.is-todo {
+  background: #fff4d6;
+  color: #6b4a00;
+}
+
+.json-state.is-missing {
+  background: #fdecea;
+  color: #8a2424;
+}
+
+.json-notes {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #f0dca6;
+  border-radius: 0.75rem;
+  background: #fffaeb;
+  font-size: 0.92rem;
+}
+
+.json-notes.is-error {
+  border-color: #eebcb8;
+  background: var(--danger-bg);
+}
+
+.json-notes.is-ok {
+  border-color: #bfe3cb;
+  background: #f0faf3;
+}
+
+.json-notes ul {
+  display: grid;
+  gap: 0.2rem;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.json-map,
+.json-reference {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.json-reference {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+}
+
+.json-map-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.json-body select[multiple],
+.json-dialog select[multiple] {
+  min-height: 6rem;
+}
+
+.json-key {
+  max-width: 34rem;
+}
+
+.json-code {
+  max-height: 24rem;
+  margin: 0;
+  padding: 0.8rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #f7f9fc;
+  font-size: 0.83rem;
+}
+
+.json-body details > summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.json-direction {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.json-direction a {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.1rem;
+  border: 1px solid var(--a-200);
+  border-radius: 0.9rem;
+  background: #fff;
+  text-decoration: none;
+}
+
+.json-direction a:hover {
+  border-color: var(--a-500);
+  background: var(--a-50);
+}
+
+.json-direction span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.json-pairs th {
+  width: 14rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.json-checklist {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-inline-start: 1.3rem;
+  list-style: decimal;
+}
+
+@media print {
+  .json-noprint,
+  body:has(.json-summary) :is(header.app-header, .section-nav, .skip-link) {
+    display: none !important;
+  }
+
+  body:has(.json-summary) :is(.workspace, .workspace-main, .sheet, .json-body) {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .json-summary .mapping-card {
+    break-inside: auto;
+    margin-bottom: 0.8rem;
+    border: 0;
+  }
+
+  .json-summary tr {
+    break-inside: avoid;
+  }
+}
+
+/* I nomi delle colonne si mostrano come sono scritti: maiuscole e minuscole contano. */
+.json-real-names th {
+  text-transform: none;
+}
+
+:is(.json-body, .json-dialog) :is(.mapping-card, .json-map) > .button,
+.json-dialog > .button {
+  justify-self: start;
+}

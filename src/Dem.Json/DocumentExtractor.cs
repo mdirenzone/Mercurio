@@ -175,7 +175,7 @@ internal sealed class DocumentExtractor
         return field.Rule.Required ? (null, "Il dato è obbligatorio, ma nel documento manca o è vuoto.") : (null, null);
     }
 
-    private (JsonElement? Element, string? Error) Read(CompiledSource source, JsonElement[] levels)
+    internal (JsonElement? Element, string? Error) Read(CompiledSource source, JsonElement[] levels)
     {
         var origin = levels[source.Level];
         if (origin.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array) && (source.Lookups.Count > 0 || !source.Path.IsEmpty))
@@ -275,7 +275,7 @@ internal sealed class DocumentExtractor
         condition.Other is { } other ? SimpleText(other.Path.Find(levels[other.Level])) : condition.Constant;
 
     /// <summary>Un oggetto al posto dell'elenco vale come elenco di un elemento: capita nei JSON ricavati da XML.</summary>
-    private static IReadOnlyList<JsonElement> Items(JsonElement? list) => list?.ValueKind switch
+    internal static IReadOnlyList<JsonElement> Items(JsonElement? list) => list?.ValueKind switch
     {
         JsonValueKind.Array => [.. list.Value.EnumerateArray()],
         JsonValueKind.Object => [list.Value],
@@ -289,7 +289,7 @@ internal sealed class DocumentExtractor
             ? text
             : null;
 
-    private static string? TextOf(JsonElement value)
+    internal static string? TextOf(JsonElement value)
     {
         switch (value.ValueKind)
         {

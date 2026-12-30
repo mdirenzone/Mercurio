@@ -12,6 +12,8 @@ internal sealed class JsonPointer
 
     public bool IsEmpty => _segments.Length == 0;
 
+    public IReadOnlyList<string> Segments => _segments;
+
     public static bool TryParse(string? text, out JsonPointer pointer)
     {
         pointer = new JsonPointer([]);

@@ -27,6 +27,11 @@ public static class JsonProfileSerializer
 
     public static string Serialize(JsonOutputProfile profile) => JsonSerializer.Serialize(profile, Options);
 
+    public static string Serialize(OutputNode node) => JsonSerializer.Serialize(node, Options);
+
+    /// <exception cref="JsonException">Il testo non è un formato CSV valido.</exception>
+    public static CsvFormat DeserializeFormat(string text) => Read<CsvFormat>(text);
+
     /// <exception cref="JsonException">Il testo non è un profilo valido.</exception>
     public static JsonOutputProfile DeserializeOutput(string text) =>
         Read<JsonOutputProfile>(text);

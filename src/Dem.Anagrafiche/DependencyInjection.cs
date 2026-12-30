@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<ConfigurationService>();
         services.AddScoped<JsonProfileService>();
         services.AddScoped<JsonContractService>();
+        services.AddScoped<JsonAssistantService>();
         return services;
     }
 

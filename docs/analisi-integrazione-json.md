@@ -1,6 +1,6 @@
 # Analisi di fattibilità: integrazione del formato JSON
 
-Data: 23/12/2026, aggiornata il 24/12/2026 con lo swagger, la mail del cliente e il tracciato Excel completo, il 29/12/2026 con i due database separati, la ripartizione interna delle attività e il nuovo ordine di sviluppo, e il 30/12/2026 con le risposte del responsabile alle domande aperte. Il database non è stato interrogato. Del codice esistono i blocchi da 1 a 4 del piano (sezione 8); tutto il resto è ancora analisi.
+Data: 23/12/2026, aggiornata il 24/12/2026 con lo swagger, la mail del cliente e il tracciato Excel completo, il 29/12/2026 con i due database separati, la ripartizione interna delle attività e il nuovo ordine di sviluppo, e il 30/12/2026 con le risposte del responsabile alle domande aperte. Del database di Mercurio sono stati letti gli schemi e i flussi Zamasport; la console online non è stata interrogata. Del codice esistono i blocchi da 1 a 5 del piano (sezione 8); tutto il resto è ancora analisi.
 
 Fonti: codice di questo repository, gli altri documenti in `docs/`, compresa la guida al monitoraggio del 28/12/2026, il tracciato Zamasport V2 (Excel completo, salvato il 24/12/2026), i sette file in `JSON Mercurio - File di esempio/`, lo swagger `Flowtique_StockmoverAPI_Codetex_V1.json` (versione 1.1.1) con i valori comunicati via mail, documentazione Microsoft e Oracle.
 
@@ -296,9 +296,18 @@ Nel campo Formato compare **JSON**. Scegliendolo, separatore e posizioni sparisc
 | BAU_PESOGMLDIC | 5 | Articolo › attributo "pesoLineare" | Da confermare |
 | BAU_MATORDINE | — | *scegli dal file, oppure valore fisso* | **Obbligatorio, manca** |
 
-Obbligatorietà, lunghezza e decimali arrivano dallo schema scelto al passo 2: l'operatore non li imposta una seconda volta. Oggi il profilo ha una propria indicazione, separata da quella dello schema: la procedura guidata dovrà tenerle allineate.
+Obbligatorietà, lunghezza e decimali arrivano dallo schema scelto al passo 2: l'operatore non li imposta una seconda volta. Se lo schema cambia dopo, la procedura elenca le differenze e può riallineare il profilo. Il profilo può essere più severo dello schema (per esempio rendere obbligatorio un campo facoltativo), mai meno.
 
 Per cambiare un abbinamento si cerca **per valore** ("il numero bolla sul documento è S01-M01…") o per nome. Per ogni campo si può impostare un valore fisso o predefinito, un secondo campo di riserva e il formato di data e numero.
+
+**Com'è stata realizzata (blocco 5).** I passi sono questi, con poche differenze:
+
+- il passo 3 raccoglie anche la chiave del documento, il nome del file e le condizioni di riconoscimento;
+- la seconda strada del passo 2, il tracciato Excel, resta al blocco 10;
+- nel campo Formato la voce JSON apre la procedura. Il separatore del CSV intermedio resta visibile, perché va riportato nella console online;
+- ogni proposta va confermata, anche quando il nome coincide. Le proposte non confermate non vengono salvate;
+- i profili in uscita hanno una procedura propria: dal messaggio di esempio e dal suo CSV si ricava l'albero, abbinando le colonne per valore;
+- i file di esempio non vengono conservati: per modificare o riattivare un profilo si ricaricano.
 
 **Passo 5. Verifica.** Tabella con le righe risultanti da *tutti* i file caricati ed elenco degli avvisi: obbligatori vuoti, testi troppo lunghi, date non riconosciute, dati presenti nel file ma non usati. Il profilo si attiva solo senza errori.
 
@@ -488,9 +497,10 @@ Le tabelle del blocco 4 si creano con `docs/proposta-tabelle-profili-json-oracle
 | Nuovo `src/Dem.Json` | Analisi degli esempi, proposte, conversione nei due sensi. Nessuna dipendenza da Oracle o web |
 | Nuovo `src/Dem.JsonBridge` | Il convertitore, con un'interfaccia comune per i collegamenti, il collegamento a cartella e il connettore Flowtique |
 | `Dem.Anagrafiche/JsonProfiles` | Modelli, versioni e validazioni del profilo |
-| `Dem.Infrastructure.Oracle` | Le tabelle della sezione 6.3. La copia di uno schema non copia da sola il profilo: la procedura guidata dovrà proporla (blocco 5) |
+| `Dem.Infrastructure.Oracle` | Le tabelle della sezione 6.3. Copiando uno schema collegato a un profilo, la console propone di copiare anche il profilo |
 | `Dem.Api` | Endpoint per analisi, anteprima, profilo ed elaborazioni |
-| `schemas-screen.tsx`, `flows-screen.tsx` | Procedura guidata, riquadro collegamento, elenco elaborazioni. Conviene creare componenti separati: i due file sono già lunghi |
+| `components/json`, `app/configurazione/json` | Elenco dei profili, procedura guidata nelle due direzioni, riepilogo "Da riportare nella console online". Si aprono anche da Schemi |
+| `flows-screen.tsx` | Riquadro del collegamento ed elenco elaborazioni (blocchi 6-8), in componenti separati |
 | `tests/` | Gli esempi aggiornati allo swagger, i casi di errore e un server simulato con le risposte previste (201, 400, 403, 409, 410) come test automatici |
 
 **Regola di progetto:** `Dem.Json` non contiene nomi, codici o eccezioni di un cliente. Ciò che cambia tra clienti sta nel profilo; ciò che cambia tra piattaforme sta nel connettore; le decisioni gestionali stanno nelle procedure Oracle.
@@ -562,6 +572,14 @@ Ordine aggiornato il 29/12/2026, per procedere mentre si attendono le risposte d
 
 Un profilo in uscita senza contratto ora riporta un avviso (`warnings`) quando si crea, si salva, si riapre o si controlla. Non blocca l'attivazione. La procedura guidata (blocco 5) dovrà mostrarlo prima della conferma.
 
+**Blocco 5 realizzato il 30/12/2026.** Provato nel browser con gli schemi letti dal database e i profili tenuti in memoria:
+
+- la bolla di esempio si configura per intero partendo dallo schema Zamasport 367, e la conta parziale ridà il messaggio di esempio conforme allo swagger;
+- sulla bolla la procedura propone 13 campi su 19. Una proposta è sbagliata (la pezza fornitore, che deve restare vuota) ed è segnalata come dubbia. Restano da scegliere a mano i casi davvero ambigui, per esempio codice prodotto o stile per l'articolo;
+- in uscita, 8 messaggi di prova su 10 vengono ricostruiti identici dalle sole proposte. Negli altri due restano da scegliere i punti che i dati di esempio non spiegano;
+- il dizionario dei sinonimi è scritto nel programma e contiene solo parole generali, quindi non è modificabile dalla console. Gli abbinamenti propri di un cliente si imparano dai profili già attivi;
+- **lo schema Zamasport attuale (367) è a lunghezza fissa, non CSV**, e il flusso 436 preleva file `CZA*.txt`. Alcuni campi numerici applicano un fattore 0,01 per ricavare i decimali. Per il JSON serve quindi uno schema CSV nuovo, senza fattore: la procedura lo crea in Mercurio, ma va riportato a mano nella console online.
+
 **Cosa può partire subito.** I blocchi 1-8 si possono sviluppare senza le risposte del cliente. Hanno però una condizione interna: il blocco 6 richiede gli esiti delle prove della sezione 4.1 prima di essere considerato concluso. Il blocco 9 aspetta il cliente e il flusso CSV nella console online.
 
 **Come si gestiscono le risposte mancanti:**
@@ -577,7 +595,7 @@ Nessun valore ipotizzato va attivato: finché manca la risposta, il profilo Zama
 
 **Perché due collegamenti.** Realizzare sia la cartella di rete sia le API verifica che la conversione non dipenda da Flowtique. SFTP si aggiunge con il primo cliente che lo richiede.
 
-**Prova di generalità.** Va ripetuta alla fine del blocco 5, configurando dalla procedura guidata almeno un JSON diverso da Zamasport. Se per la mappatura serve modificare codice, il requisito "qualsiasi cliente" non è soddisfatto. Un nuovo connettore è invece ammesso, se il cliente usa API proprie.
+**Prova di generalità.** Superata il 30/12/2026: un JSON inventato, con righe su due livelli, attributi codice/valore, anagrafica collegata, date e numeri in formato italiano, è stato configurato dalla procedura guidata senza toccare il codice. Va ripetuta con il primo cliente reale diverso da Zamasport. Se per la mappatura serve modificare codice, il requisito "qualsiasi cliente" non è soddisfatto. Un nuovo connettore è invece ammesso, se il cliente usa API proprie.
 
 Limite da dichiarare: "qualsiasi JSON" significa qualsiasi struttura riconducibile ai sei casi della sezione 3.2. Calcoli gestionali, dati divisi su più file e regole particolari restano nei package, compreso lo "spacchettamento per bolle da fornitore" annotato nel tracciato. Il convertitore esegue solo somme semplici.
 
@@ -682,7 +700,8 @@ I punti chiusi restano in elenco per non cambiare la numerazione.
 ## 10. Cosa non è stato verificato
 
 - Il comportamento reale di `RX_CORE` e degli altri servizi: il sorgente non è disponibile.
-- I valori attuali dei database: formati, tempi di polling, campi dello schema Zamasport già creato.
+- La console online: formati, tempi di polling e schema Zamasport sono stati letti solo nel catalogo di Mercurio, che è una copia.
+- La creazione di uno schema dalla procedura guidata sul database vero: nella prova le scritture sugli schemi erano intercettate.
 - La separazione tra i due cataloghi: è ripresa dalla guida al monitoraggio, che la indica come verificata. Qui non è stata ricontrollata.
 - L'abbinamento tra il CSV consegnato e la trasmissione registrata dai servizi.
 - Le API di Flowtique: il server non è ancora disponibile. Swagger e valori della mail sono stati controllati solo sulla carta.

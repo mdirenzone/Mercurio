@@ -103,6 +103,12 @@ public sealed record CloneJsonProfile(string? Name, int? SchemaId);
 
 public sealed record CheckJsonProfile(int? Direction, JsonElement? Profile, int? ContractId, string? ContractSchema);
 
+/// <summary>Un flusso di Mercurio che usa lo schema collegato al profilo.</summary>
+/// <param name="Folder">Cartella da cui il servizio preleva il file, o in cui lo deposita.</param>
+/// <param name="FileMask">Nome dei file previsto dal flusso.</param>
+/// <param name="Append">Vero se i file con lo stesso nome vengono accodati: con il JSON mescolerebbe i documenti.</param>
+public sealed record JsonFlowUse(int FlowId, string? Flow, bool Active, string? FlowData, string? Folder, string? FileMask, bool Append);
+
 public sealed record JsonContractSummary(int Id, string Name, string? Version, string Fingerprint, DateTime? CreatedAt, string? CreatedBy);
 
 public sealed record JsonContractSchemas(int Id, IReadOnlyList<JsonContractSchema> Schemas);

@@ -2,9 +2,11 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { ApiError, apiGet, apiSend } from "@/lib/api";
 import { catalogForm } from "@/lib/catalog-api";
 import { emptyField, type CatalogLookups, type SchemaDetail, type SchemaField } from "@/lib/catalog-types";
+import type { ProfileSummary } from "@/lib/json-types";
 import { useResource } from "@/lib/use-resource";
 import { matchesQuery, SearchField } from "@/components/anagrafiche/fields";
 import { ActiveBadge, RegistryStatus, RowAction, type RegistryColumn } from "@/components/anagrafiche/registry-table";
@@ -245,6 +247,10 @@ function draftFrom(detail: SchemaDetail): typeof blank {
 export function SchemasScreen() {
   const list = useResource<SchemaList[]>("/api/schemas");
   const lookups = useResource<CatalogLookups>("/api/schemas/lookups");
+  const router = useRouter();
+  // Se le tabelle dei profili mancano, la schermata degli schemi deve funzionare lo stesso.
+  const profiles = useResource<ProfileSummary[]>("/api/json-profiles");
+  const linkedProfiles = (schemaId: number) => (profiles.state.status === "ready" ? profiles.state.items.filter((item) => item.schemaId === schemaId) : []);
   const [title, setTitle] = useState("Schemi");
   const [draft, setDraft] = useState<typeof blank | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -380,6 +386,7 @@ export function SchemasScreen() {
             <>
               <RowAction label="Modifica" icon="edit" onClick={() => void edit(row.id)} />
               <RowAction label="Clona" icon="clone" onClick={() => void clone(row.id)} />
+              <RowAction label={linkedProfiles(row.id).length > 0 ? "Apri il profilo JSON" : "Collega un JSON"} icon="connect" onClick={() => openJson(row.id)} />
             </>
           )}
           columns={[
@@ -389,6 +396,7 @@ export function SchemasScreen() {
             { id: "template", label: "Template Excel", filterText: (row) => row.excelTemplate ?? "", cell: (row) => row.excelTemplate },
             { id: "separator", label: "Separatore", filterText: (row) => row.separator ?? "", cell: (row) => row.separator },
             { id: "fields", label: "Campi", filterText: (row) => String(row.fields), cell: (row) => row.fields },
+            { id: "json", label: "JSON", filterText: (row) => (linkedProfiles(row.id).length > 0 ? "Sì" : "No"), cell: (row) => (linkedProfiles(row.id).length > 0 ? <span className="badge badge-on">JSON</span> : "") },
             { id: "active", label: "Stato", filterText: (row) => (row.active ? "Attivo" : "Non attivo"), cell: (row) => <ActiveBadge active={row.active} /> },
           ]}
         />
@@ -437,9 +445,16 @@ export function SchemasScreen() {
                   <select
                     required
                     value={draft.docFormatId ?? ""}
-                    onChange={(event) => setDraft({ ...draft, docFormatId: event.target.value ? Number(event.target.value) : null })}
+                    onChange={(event) => {
+                      if (event.target.value === "json") {
+                        openJson(editingId);
+                        return;
+                      }
+                      setDraft({ ...draft, docFormatId: event.target.value ? Number(event.target.value) : null });
+                    }}
                   >
                     <option value="">Scegli</option>
+                    <option value="json">JSON (procedura guidata)</option>
                     {options?.docFormats.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.label}
@@ -684,10 +699,26 @@ export function SchemasScreen() {
     setDraft({ ...draft, [target]: fields.map((field, index) => ({ ...field, position: index + 1 })) });
   }
 
+  function openJson(schemaId: number | null) {
+    if (draft && !window.confirm("Si apre la procedura guidata per il JSON. Le modifiche non salvate a questo schema andranno perse. Continuare?")) return;
+    const linked = schemaId === null ? [] : linkedProfiles(schemaId);
+    router.push(linked.length > 1 ? "/configurazione/json" : linked.length === 1 ? `/configurazione/json/profilo?id=${linked[0].id}` : schemaId === null ? "/configurazione/json/profilo" : `/configurazione/json/profilo?schema=${schemaId}`);
+  }
+
   async function clone(id: number) {
     if (!window.confirm("Clonare l'elemento selezionato?")) return;
-    await apiSend(`/api/schemas/${id}/clone`, { method: "POST" });
+    const copy = await apiSend<{ id: number }>(`/api/schemas/${id}/clone`, { method: "POST" });
     list.reload();
+    // La copia dello schema non porta con sé il profilo: se serve, va detto ora.
+    for (const profile of linkedProfiles(id)) {
+      if (!window.confirm(`Allo schema è collegato il profilo JSON «${profile.name}». Copiare anche quello, collegandolo al nuovo schema? La copia nasce come bozza.`)) continue;
+      try {
+        await apiSend(`/api/json-profiles/${profile.id}/clone`, { method: "POST", body: JSON.stringify({ schemaId: copy.id }) });
+      } catch (error) {
+        setNotice(error instanceof ApiError ? `Schema clonato, ma il profilo JSON no: ${error.message}` : "Schema clonato, ma il profilo JSON no.");
+      }
+    }
+    profiles.reload();
   }
 
   function toggleSelected(id: number) {
@@ -708,7 +739,8 @@ export function SchemasScreen() {
       chosen.length === 1
         ? `Eliminare lo schema «${chosen[0].description?.trim() || `id ${chosen[0].id}`}» (id ${chosen[0].id})?`
         : `Eliminare ${chosen.length} schemi?\n${chosen.map((row) => `• ${row.description?.trim() || `id ${row.id}`} (id ${row.id})`).join("\n")}`;
-    if (!window.confirm(prompt)) return;
+    const withJson = chosen.flatMap((row) => linkedProfiles(row.id));
+    if (!window.confirm(withJson.length > 0 ? `${prompt}\n\nAttenzione: sono collegati i profili JSON ${withJson.map((profile) => `«${profile.name}»`).join(", ")}.` : prompt)) return;
     setNotice(null);
     const failed: number[] = [];
     let error: unknown = null;

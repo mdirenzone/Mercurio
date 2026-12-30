@@ -36,6 +36,19 @@ public static class JsonProfileEndpoints
         profiles.MapPost("/{id:int}/versions/{number:int}/restore", (int id, int number, JsonProfileService service, ILoggerFactory loggers, CancellationToken token) =>
             Run(loggers, "ripristino profilo JSON", async () => Results.Ok(await service.RestoreAsync(id, number, token).ConfigureAwait(false)), token));
 
+        profiles.MapGet("/{id:int}/flows", (int id, JsonAssistantService service, ILoggerFactory loggers, CancellationToken token) =>
+            Run(loggers, "flussi del profilo JSON", async () => Results.Ok(await service.FlowsAsync(id, token).ConfigureAwait(false)), token));
+
+        var assistant = profiles.MapGroup("/assistant");
+        assistant.MapPost("/documents", (AnalyzeDocuments command, JsonAssistantService service, ILoggerFactory loggers, CancellationToken token) =>
+            Run(loggers, "analisi documenti JSON", async () => Results.Ok(await service.AnalyzeAsync(command, token).ConfigureAwait(false)), token));
+        assistant.MapPost("/documents/preview", (PreviewDocuments command, JsonAssistantService service, ILoggerFactory loggers, CancellationToken token) =>
+            Run(loggers, "anteprima documenti JSON", () => Task.FromResult(Results.Ok(service.Preview(command))), token));
+        assistant.MapPost("/message", (AnalyzeMessage command, JsonAssistantService service, ILoggerFactory loggers, CancellationToken token) =>
+            Run(loggers, "analisi messaggio JSON", () => Task.FromResult(Results.Ok(service.AnalyzeMessage(command))), token));
+        assistant.MapPost("/message/preview", (PreviewMessage command, JsonAssistantService service, ILoggerFactory loggers, CancellationToken token) =>
+            Run(loggers, "anteprima messaggio JSON", async () => Results.Ok(await service.PreviewMessageAsync(command, token).ConfigureAwait(false)), token));
+
         var contracts = app.MapGroup("/api/json-contracts").WithTags("Contratti JSON").RequireConfiguration();
         contracts.MapGet("/", (JsonContractService service, ILoggerFactory loggers, CancellationToken token) =>
             Run(loggers, "elenco contratti JSON", async () => Results.Ok(await service.ListAsync(token).ConfigureAwait(false)), token));

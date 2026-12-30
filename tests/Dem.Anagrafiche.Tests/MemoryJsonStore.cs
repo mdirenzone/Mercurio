@@ -30,6 +30,13 @@ public sealed class MemoryJsonStore : IJsonProfileStore, IJsonContractStore
     public Task<JsonStoredVersion?> FindVersionAsync(int id, int number, CancellationToken cancellationToken) =>
         Done(_profiles.Find(item => item.Id == id)?.Versions.Find(row => row.Number == number) is { } row ? new JsonStoredVersion(Info(row), [.. row.Document]) : null);
 
+    public List<JsonFlowUse> Flows { get; } = [];
+
+    public Task<IReadOnlyList<JsonActiveProfile>> ActiveAsync(int direction, int limit, CancellationToken cancellationToken) =>
+        Done<IReadOnlyList<JsonActiveProfile>>([.. _profiles.Where(item => item.Header.Direction == direction && item.Find("A") is not null).Take(limit).Select(item => new JsonActiveProfile(item.Id, item.Header.Name, item.Find("A")!.Document))]);
+
+    public Task<IReadOnlyList<JsonFlowUse>> FlowsUsingAsync(int schemaId, CancellationToken cancellationToken) => Done<IReadOnlyList<JsonFlowUse>>(Flows);
+
     public Task<bool> SchemaExistsAsync(int schemaId, CancellationToken cancellationToken) => Done(Schemas.Contains(schemaId));
 
     public Task<int> CreateAsync(JsonProfileHeader header, JsonDraftContent draft, CancellationToken cancellationToken)

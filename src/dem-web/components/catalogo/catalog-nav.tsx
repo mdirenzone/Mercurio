@@ -7,6 +7,7 @@ const links = [
   { href: "/configurazione/flussi", label: "Flussi" },
   { href: "/configurazione/output", label: "Output" },
   { href: "/configurazione/schemi", label: "Schemi" },
+  { href: "/configurazione/json", label: "Profili JSON" },
   { href: "/configurazione/template-excel", label: "Template Excel" },
   { href: "/configurazione/counter", label: "Contatori" },
   { href: "/configurazione/config", label: "Configurazioni globali" },
@@ -23,7 +24,7 @@ export function CatalogNav() {
         <ul>
           {links.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined}>
+              <Link href={link.href} aria-current={pathname === link.href || pathname.startsWith(`${link.href}/`) ? "page" : undefined}>
                 {link.label}
               </Link>
             </li>
