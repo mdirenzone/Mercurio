@@ -1,0 +1,400 @@
+{
+  "name": "Conta parziale e totale (bozza di prova)",
+  "csv": {
+    "separator": ";",
+    "dateFormat": "dd/MM/yyyy"
+  },
+  "root": {
+    "kind": "object",
+    "properties": [
+      {
+        "name": "companyCode",
+        "value": {
+          "kind": "value",
+          "constant": "01"
+        }
+      },
+      {
+        "name": "priority",
+        "value": {
+          "kind": "value",
+          "constant": "3",
+          "type": "number"
+        }
+      },
+      {
+        "name": "workflowCode",
+        "value": {
+          "kind": "value",
+          "constant": "REC01"
+        }
+      },
+      {
+        "name": "sourceResourceKey",
+        "value": {
+          "kind": "value",
+          "column": "BEM"
+        }
+      },
+      {
+        "name": "parentResourceId",
+        "value": {
+          "kind": "value",
+          "reference": {
+            "name": "resourceId",
+            "keys": [
+              "BOLLA_MITTENTE"
+            ]
+          }
+        }
+      },
+      {
+        "name": "item",
+        "value": {
+          "kind": "object",
+          "properties": [
+            {
+              "name": "arrived",
+              "value": {
+                "kind": "value",
+                "constant": "true",
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "completed",
+              "value": {
+                "kind": "value",
+                "column": "DIS_SALDO",
+                "type": "boolean",
+                "valueMap": {
+                  "S": "true",
+                  "N": "false"
+                }
+              }
+            },
+            {
+              "name": "receivedOpenStockItems",
+              "value": {
+                "kind": "repeat",
+                "groupBy": [
+                  "PEZZA_CLIENTE",
+                  "TESTO1",
+                  "TESTO2"
+                ],
+                "item": {
+                  "kind": "object",
+                  "properties": [
+                    {
+                      "name": "inboundShipmentLineNumber",
+                      "value": {
+                        "kind": "value",
+                        "reference": {
+                          "name": "lineNumber",
+                          "keys": [
+                            "BOLLA_MITTENTE",
+                            "PEZZA_CLIENTE"
+                          ]
+                        },
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "skuCode",
+                      "value": {
+                        "kind": "value",
+                        "column": "PEZZA_CLIENTE"
+                      }
+                    },
+                    {
+                      "name": "receivedQuantity",
+                      "value": {
+                        "kind": "value",
+                        "sum": "MT_RISC",
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "storageLocation",
+                      "value": {
+                        "kind": "object",
+                        "properties": [
+                          {
+                            "name": "plantCode",
+                            "value": {
+                              "kind": "value",
+                              "column": "TESTO1"
+                            }
+                          },
+                          {
+                            "name": "locationCode",
+                            "value": {
+                              "kind": "value",
+                              "column": "TESTO2"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "traceabilityDetails",
+                      "value": {
+                        "kind": "repeat",
+                        "groupBy": [
+                          "IDCDX"
+                        ],
+                        "item": {
+                          "kind": "object",
+                          "properties": [
+                            {
+                              "name": "referenceType",
+                              "value": {
+                                "kind": "value",
+                                "constant": "serial_number"
+                              }
+                            },
+                            {
+                              "name": "referenceValue",
+                              "value": {
+                                "kind": "value",
+                                "column": "IDCDX"
+                              }
+                            },
+                            {
+                              "name": "quantity",
+                              "value": {
+                                "kind": "value",
+                                "column": "MT_RISC",
+                                "type": "number"
+                              }
+                            },
+                            {
+                              "name": "serialAdditionalAttributes",
+                              "value": {
+                                "kind": "list",
+                                "empty": "omit",
+                                "items": [
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "nuance"
+                                        }
+                                      },
+                                      {
+                                        "name": "stringValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "NUANCE",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "altezzaRiscontrata"
+                                        }
+                                      },
+                                      {
+                                        "name": "numberValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "ALTEZZA_RISC",
+                                          "type": "number",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "distinta"
+                                        }
+                                      },
+                                      {
+                                        "name": "stringValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "CODICE_DISTINTA",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "dataDistinta"
+                                        }
+                                      },
+                                      {
+                                        "name": "stringValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "DATA_DISTINTA",
+                                          "type": "date",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "giudizio"
+                                        }
+                                      },
+                                      {
+                                        "name": "stringValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "GIUDIZIO",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "restringimentoTrama"
+                                        }
+                                      },
+                                      {
+                                        "name": "numberValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "Restringimento_trama",
+                                          "type": "number",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "accorciamentoOrdito"
+                                        }
+                                      },
+                                      {
+                                        "name": "numberValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "Accorciamento_ordito",
+                                          "type": "number",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "bonificoConcesso"
+                                        }
+                                      },
+                                      {
+                                        "name": "numberValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "BONIFICO_CONCESSO",
+                                          "type": "number",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "bonificoRiscontrato"
+                                        }
+                                      },
+                                      {
+                                        "name": "numberValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "BONIFICO_RISC",
+                                          "type": "number",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "kind": "object",
+                                    "properties": [
+                                      {
+                                        "name": "attributeCode",
+                                        "value": {
+                                          "kind": "value",
+                                          "constant": "cimossa"
+                                        }
+                                      },
+                                      {
+                                        "name": "stringValue",
+                                        "value": {
+                                          "kind": "value",
+                                          "column": "CIMOSSA",
+                                          "empty": "omitObject"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "keyColumn": "BEM"
+}

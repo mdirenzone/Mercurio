@@ -1,0 +1,135 @@
+{
+  "name": "Attributi nel catalogo articoli",
+  "rows": [
+    {
+      "list": "/movimenti"
+    }
+  ],
+  "fields": [
+    {
+      "name": "ARTICOLO",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/articolo"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "DESCRIZIONE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/descrizione",
+          "lookups": [
+            {
+              "list": "/anagrafica/articoli",
+              "where": [
+                {
+                  "path": "/id",
+                  "other": {
+                    "level": 1,
+                    "path": "/articolo"
+                  }
+                },
+                {
+                  "path": "/attivo",
+                  "constant": "true"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "ALTEZZA",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/valore",
+          "lookups": [
+            {
+              "list": "/anagrafica/articoli",
+              "where": [
+                {
+                  "path": "/id",
+                  "other": {
+                    "level": 1,
+                    "path": "/articolo"
+                  }
+                },
+                {
+                  "path": "/attivo",
+                  "constant": "true"
+                }
+              ]
+            },
+            {
+              "list": "/attributi",
+              "where": [
+                {
+                  "path": "/nome",
+                  "constant": "altezza"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number",
+      "decimals": 1
+    },
+    {
+      "name": "COMPOSIZIONE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/valore",
+          "lookups": [
+            {
+              "list": "/anagrafica/articoli",
+              "where": [
+                {
+                  "path": "/id",
+                  "other": {
+                    "level": 1,
+                    "path": "/articolo"
+                  }
+                },
+                {
+                  "path": "/attivo",
+                  "constant": "true"
+                }
+              ]
+            },
+            {
+              "list": "/attributi",
+              "where": [
+                {
+                  "path": "/nome",
+                  "constant": "composizione"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DEPOSITO",
+      "default": "MAG01"
+    }
+  ],
+  "csv": {
+    "separator": ",",
+    "header": false,
+    "quoting": "whenNeeded",
+    "encoding": "windows1252",
+    "newLine": "lf",
+    "decimalSeparator": ".",
+    "trailingSeparator": true
+  }
+}

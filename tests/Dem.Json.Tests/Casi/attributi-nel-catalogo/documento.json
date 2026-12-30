@@ -1,0 +1,49 @@
+{
+  "movimenti": [
+    {
+      "articolo": 7
+    },
+    {
+      "articolo": 8
+    },
+    {
+      "articolo": 7
+    }
+  ],
+  "anagrafica": {
+    "articoli": [
+      {
+        "id": 7,
+        "attivo": false,
+        "descrizione": "vecchia versione",
+        "attributi": []
+      },
+      {
+        "id": 7,
+        "attivo": true,
+        "descrizione": "Tessuto \"Perù\", 100% lana",
+        "attributi": [
+          {
+            "nome": "altezza",
+            "valore": 150
+          },
+          {
+            "nome": "composizione",
+            "valore": "lana"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "attivo": true,
+        "descrizione": "Fodera à jour",
+        "attributi": [
+          {
+            "nome": "composizione",
+            "valore": "cotone, €"
+          }
+        ]
+      }
+    ]
+  }
+}

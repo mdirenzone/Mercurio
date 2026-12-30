@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\src\Dem.Api\Dem.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Dem.Anagrafiche.Tests\MemoryJsonStore.cs" Link="MemoryJsonStore.cs" />
+  </ItemGroup>
+
 </Project>

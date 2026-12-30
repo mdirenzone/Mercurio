@@ -13,7 +13,7 @@ I numeri delle domande si riferiscono alla sezione 9.1 di `docs/analisi-integraz
 | Tutti | `companyCode` `01` |
 | `ImportazioneBolla` | Aggiunto `resourceId`; classificazioni in minuscolo (`first_quality`); `productStockAddon` fuori da `product`; provincia, CAP e nazione con i valori di esempio dello swagger; tolti i campi non previsti `packages`, `unitsOfMeasure` e `skuAdditionalAttribute` |
 | `Caricato` | Aggiunto `receivedOpenStockItems` vuoto; `parentResourceId` uguale al `resourceId` della bolla |
-| `ControllatoContaParziale`, `ControllatoContaTotale` | `parentResourceId` uguale al `resourceId` della bolla |
+| `ControllatoContaParziale`, `ControllatoContaTotale` | `parentResourceId` uguale al `resourceId` della bolla; giudizio `T`, `S`, `R` al posto di `Z`; un restringimento e un accorciamento negativi |
 | `Spedito` | `movementType` `transfer`; `quantityUom` su ogni riga; destinazione `WHSCDX` / `MGCDXCDXCHK` |
 | `FatturatoDocItem`, `FatturatoDistinta` | `workflowCode` `INV01`; `invoiceReason` `service_invoice`; `businessPartnerCode` corretto e valorizzato con `10000933`; regole `doc` e `doc_item`, driver `doc` e `item` |
 
@@ -26,7 +26,7 @@ Questi dati erano in `skuAdditionalAttribute`, che lo swagger non prevede. Non s
 - ordine (**obbligatorio** per Codetex) e stagione;
 - bonifico concesso, peso lineare, peso pezza, peso GM2 e altezza.
 
-Manca anche la riga ordine, obbligatoria e assente già nel tracciato (domanda 2). Con questo esempio la bolla risulta quindi incompleta: serve anche a provare che il convertitore la fermi.
+La riga ordine non è un dato a sé: è unita all'ordine (domanda 2, chiusa). Senza l'ordine la bolla di questo esempio resta incompleta: serve anche a provare che il convertitore la fermi.
 
 ## Valori provvisori
 
@@ -35,12 +35,10 @@ Manca anche la riga ordine, obbligatoria e assente già nel tracciato (domanda 2
 | `workflowStatus` `READY_FOR_CONSUMER` | Bolla | Domanda 7 |
 | `resourceId` `123` | Bolla | Valore inventato; formato da chiarire (domanda 10) |
 | `parentResourceId` `123` | Caricato, conte | Il tracciato usa invece il numero bolla (domanda 11) |
-| `receivedOpenStockItems` vuoto | Caricato | Domanda 12 |
-| Elenco e tipo degli attributi | Conte | Domanda 14 |
-| Destinazione `WHSCDX` / `MGCDXCDXCHK` | Spedito | Domanda 15 |
-| `skuCode` con il codice pezza Codetex | Spedito | Domanda 16 |
-| `movementReason` `8` | Spedito | Domanda 17 |
-| `doc` = codice distinta, `item` = codice pezza | Fatture | Domanda 18 |
-| `referenceDocuments` | Fatture | Domanda 19 |
+| Assenza di `bonificoConcesso` e `cimossa` | Conte | Domanda 14 |
+| `doc` = codice distinta, `item` = codice pezza | Fatture | Domanda 18, call sulle fatture |
+| `referenceDocuments` | Fatture | Domanda 19, call sulle fatture |
 | Unità di misura `MT` | Bolla, spedito, fatture | Domanda 21 |
 | `serviceCode` `CODE01`, `CODE02`, `CODE03` | Fatture | Elenco dei servizi che Codetex deve inviare al cliente |
+
+Nello Spedito destinazione, codice pezza e causale non sono più da confermare: i valori arrivano dalla vista e dalla procedura Oracle (domande 15, 16 e 17, chiuse il 30/12/2026). Chiusa anche la domanda 12: lo swagger ammette `receivedOpenStockItems` vuoto.

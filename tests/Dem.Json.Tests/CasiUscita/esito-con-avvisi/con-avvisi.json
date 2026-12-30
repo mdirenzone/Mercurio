@@ -1,0 +1,11 @@
+{
+  "result": {
+    "code": "KO",
+    "message": "riga 1\nriga 2",
+    "amount": -0.5
+  },
+  "warnings": [
+    "peso, manca",
+    "data"
+  ]
+}

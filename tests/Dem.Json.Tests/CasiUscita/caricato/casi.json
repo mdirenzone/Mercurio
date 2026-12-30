@@ -1,0 +1,29 @@
+{
+  "contract": {
+    "file": "JSON Mercurio - File di esempio/Swagger/Flowtique_StockmoverAPI_Codetex_V1.json",
+    "schema": "/components/schemas/CreateResourceRequestInboundReceipts"
+  },
+  "references": [
+    {
+      "name": "resourceId",
+      "keys": [
+        "S01-M01-2026-01-1"
+      ],
+      "value": "123"
+    },
+    {
+      "name": "lineNumber",
+      "keys": [
+        "S01-M01-2026-01-1",
+        "X000000000001"
+      ],
+      "value": "1"
+    }
+  ],
+  "documents": [
+    {
+      "csv": "bem.csv",
+      "expected": "JSON Mercurio - File di esempio/Conformi allo swagger/Caricato.json"
+    }
+  ]
+}

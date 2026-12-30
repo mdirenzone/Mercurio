@@ -1,0 +1,4 @@
+A1	"Società ""Blu"""	20270105	C1	X	1.50	1
+A2		20270106	C1	Z	4	
+A1	"Società ""Blu"""	20270105	C2	X	2	0
+A1	"Società ""Blu"""	20270105	C1	"Y	lungo"	0.25	

@@ -1,0 +1,12 @@
+{
+  "documents": [
+    {
+      "csv": "senza-avvisi.csv",
+      "expected": "senza-avvisi.json"
+    },
+    {
+      "csv": "con-avvisi.csv",
+      "expected": "con-avvisi.json"
+    }
+  ]
+}

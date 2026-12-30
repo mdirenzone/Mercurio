@@ -1,0 +1,57 @@
+[
+  {
+    "order_no": "A-1",
+    "order_date": "05/01/2027",
+    "urgent": true,
+    "customer": {
+      "name": "Rossi; figli"
+    },
+    "order_lines": [
+      {
+        "line": 1,
+        "lots": [
+          {
+            "lot": "L1",
+            "qty": "1.234,50"
+          },
+          {
+            "lot": "L2",
+            "qty": "0,125"
+          }
+        ]
+      },
+      {
+        "line": 2,
+        "urgent": false,
+        "lots": [
+          {
+            "lot": "L3",
+            "qty": "7"
+          }
+        ]
+      },
+      {
+        "line": 3,
+        "lots": []
+      }
+    ]
+  },
+  {
+    "order_no": "A-2",
+    "order_date": "31/12/2026",
+    "customer": {
+      "name": null
+    },
+    "order_lines": [
+      {
+        "line": 1,
+        "lots": [
+          {
+            "lot": "L4",
+            "qty": "-2,5"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "DDT": {
+    "@tipo": "Consegna",
+    "@numero": "000123",
+    "Data": "2027-01-05T00:30:00+01:00",
+    "Righe": {
+      "Riga": {
+        "Cod.Art/Col": {
+          "#text": "TX/9.1"
+        },
+        "Colli": "4",
+        "Misura": {
+          "@nome": "peso",
+          "#text": "12.50"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "name": "Fatturato (bozza di prova)",
+  "csv": {
+    "separator": ";",
+    "dateFormat": "dd/MM/yyyy"
+  },
+  "root": {
+    "kind": "object",
+    "properties": [
+      {
+        "name": "companyCode",
+        "value": {
+          "kind": "value",
+          "constant": "01"
+        }
+      },
+      {
+        "name": "priority",
+        "value": {
+          "kind": "value",
+          "constant": "3",
+          "type": "number"
+        }
+      },
+      {
+        "name": "workflowCode",
+        "value": {
+          "kind": "value",
+          "constant": "INV01"
+        }
+      },
+      {
+        "name": "sourceResourceKey",
+        "value": {
+          "kind": "value",
+          "column": "FATTURA_CODETEX"
+        }
+      },
+      {
+        "name": "item",
+        "value": {
+          "kind": "object",
+          "properties": [
+            {
+              "name": "invoiceDate",
+              "value": {
+                "kind": "value",
+                "column": "DATA_FATTURA",
+                "type": "date"
+              }
+            },
+            {
+              "name": "invoiceType",
+              "value": {
+                "kind": "value",
+                "constant": "service_invoice"
+              }
+            },
+            {
+              "name": "invoiceReason",
+              "value": {
+                "kind": "value",
+                "constant": "service_invoice"
+              }
+            },
+            {
+              "name": "businessPartnerCode",
+              "value": {
+                "kind": "value",
+                "constant": "10000933"
+              }
+            },
+            {
+              "name": "referenceDocuments",
+              "value": {
+                "kind": "list",
+                "empty": "omit",
+                "items": [
+                  {
+                    "kind": "object",
+                    "properties": [
+                      {
+                        "name": "documentType",
+                        "value": {
+                          "kind": "value",
+                          "column": "TIPO_DOC",
+                          "empty": "omit"
+                        }
+                      },
+                      {
+                        "name": "documentNumber",
+                        "value": {
+                          "kind": "value",
+                          "column": "NUMERO_DOC",
+                          "empty": "omitObject"
+                        }
+                      },
+                      {
+                        "name": "documentDate",
+                        "value": {
+                          "kind": "value",
+                          "column": "DATA_DOC",
+                          "type": "date",
+                          "empty": "omit"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "lines",
+              "value": {
+                "kind": "repeat",
+                "groupBy": [],
+                "item": {
+                  "kind": "object",
+                  "properties": [
+                    {
+                      "name": "lineNumber",
+                      "value": {
+                        "kind": "value",
+                        "counter": true,
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "serviceCode",
+                      "value": {
+                        "kind": "value",
+                        "column": "VOCE_DI_FATTURAZIONE"
+                      }
+                    },
+                    {
+                      "name": "quantityUom",
+                      "value": {
+                        "kind": "value",
+                        "column": "UM"
+                      }
+                    },
+                    {
+                      "name": "quantity",
+                      "value": {
+                        "kind": "value",
+                        "column": "QT",
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "unitPrice",
+                      "value": {
+                        "kind": "value",
+                        "column": "COSTO",
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "currency",
+                      "value": {
+                        "kind": "value",
+                        "column": "VALUTA"
+                      }
+                    },
+                    {
+                      "name": "costAssignmentDetails",
+                      "value": {
+                        "kind": "object",
+                        "properties": [
+                          {
+                            "name": "assignmentRule",
+                            "value": {
+                              "kind": "value",
+                              "column": "REGOLA"
+                            }
+                          },
+                          {
+                            "name": "assignmentDriver",
+                            "value": {
+                              "kind": "list",
+                              "empty": "omitObject",
+                              "items": [
+                                {
+                                  "kind": "object",
+                                  "properties": [
+                                    {
+                                      "name": "driverCode",
+                                      "value": {
+                                        "kind": "value",
+                                        "constant": "doc"
+                                      }
+                                    },
+                                    {
+                                      "name": "driverValue",
+                                      "value": {
+                                        "kind": "value",
+                                        "column": "CODICE_DISTINTA",
+                                        "empty": "omitObject"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "object",
+                                  "properties": [
+                                    {
+                                      "name": "driverCode",
+                                      "value": {
+                                        "kind": "value",
+                                        "constant": "item"
+                                      }
+                                    },
+                                    {
+                                      "name": "driverValue",
+                                      "value": {
+                                        "kind": "value",
+                                        "column": "IDCDX",
+                                        "empty": "omitObject"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "keyColumn": "FATTURA_CODETEX"
+}

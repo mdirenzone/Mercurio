@@ -3,6 +3,7 @@ using Dem.Anagrafiche.Catalog;
 using Dem.Anagrafiche.Actors;
 using Dem.Anagrafiche.Companies;
 using Dem.Anagrafiche.DocumentTypes;
+using Dem.Anagrafiche.JsonProfiles;
 using Dem.Anagrafiche.Monitoring;
 using Dem.Anagrafiche.Plants;
 using Dem.Anagrafiche.Users;
@@ -13,6 +14,7 @@ using Dem.Infrastructure.Oracle.Companies;
 using Dem.Infrastructure.Oracle.Data;
 using Dem.Infrastructure.Oracle.DocumentTypes;
 using Dem.Infrastructure.Oracle.Identity;
+using Dem.Infrastructure.Oracle.JsonProfiles;
 using Dem.Infrastructure.Oracle.Monitoring;
 using Dem.Infrastructure.Oracle.Plants;
 using Dem.Infrastructure.Oracle.Registry;
@@ -51,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<ICounterProcedures, CounterProcedures>();
         services.AddScoped<IConfigurationProcedures, ConfigurationProcedures>();
         services.AddScoped<IMonitoringProcedures, MonitoringProcedures>();
+        services.AddScoped<IJsonProfileStore, JsonProfileStore>();
+        services.AddScoped<IJsonContractStore, JsonContractStore>();
         services.AddDbContext<MercurioDbContext>((serviceProvider, options) =>
         {
             var connectionString = serviceProvider

@@ -39,7 +39,7 @@
                      },
                      {
                         "attributeCode": "giudizio",
-                        "stringValue": "Z"
+                        "stringValue": "T"
                      },
                      {
                         "attributeCode": "restringimentoTrama",
@@ -78,11 +78,11 @@
                      },
                      {
                         "attributeCode": "giudizio",
-                        "stringValue": "Z"
+                        "stringValue": "S"
                      },
                      {
                         "attributeCode": "restringimentoTrama",
-                        "numberValue": 5
+                        "numberValue": -2
                      },
                      {
                         "attributeCode": "accorciamentoOrdito",

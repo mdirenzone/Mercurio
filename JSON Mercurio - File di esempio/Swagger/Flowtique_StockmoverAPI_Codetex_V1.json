@@ -1,0 +1,2641 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Flowtique StockMover API",
+    "version": "1.1.1",
+    "description": "Integration API (push/pull) for the exchange of logistic documents between producer and consumer systems.\n"
+  },
+  "servers": [],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Authentication"
+    },
+    {
+      "name": "Leasing (Pull)",
+      "description": "REST endpoints for leasing available resources on the consumer side (polling)."
+    },
+    {
+      "name": "Inbound (Push)",
+      "description": "REST endpoints for posting resources related to inbound processes."
+    },
+    {
+      "name": "Inbound (Pull)",
+      "description": "REST endpoints for retrieving the content of leased resources related to inbound processes."
+    },
+    {
+      "name": "Inventory (Push)",
+      "description": "Create internal stock movements."
+    },
+    {
+      "name": "Service Invoices (Push)",
+      "description": "Submit service invoices."
+    }
+  ],
+  "paths": {
+    "/services/oauth2/token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Allows to retrieve an access_token",
+        "operationId": "stockmover_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful authentication"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/stockmover/inbound-receipts": {
+      "post": {
+        "tags": [
+          "Inbound (Push)"
+        ],
+        "summary": "Create a new ASN receipt document",
+        "description": "Creates an open-stock receipt for the loose-goods shipment identified by parentResourceId.",
+        "operationId": "createResourceInboundReceipts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModeQueryParam"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceRequestInboundReceipts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreateResourceResponse201"
+          },
+          "400": {
+            "$ref": "#/components/responses/CreateResourceResponse400"
+          },
+          "403": {
+            "$ref": "#/components/responses/CreateResourceResponse403"
+          },
+          "409": {
+            "$ref": "#/components/responses/CreateInboundReceiptResponse409"
+          }
+        }
+      }
+    },
+    "/api/v1/leases/{leaseId}/stockmover/inbound-shipments/{resourceId}": {
+      "get": {
+        "tags": [
+          "Inbound (Pull)"
+        ],
+        "summary": "Retrieve the leased ASN document",
+        "operationId": "fetchLeasedResourceInboundShipments",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LeaseIdPathParam"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceIdPathParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requested resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchedResourceResponseInboundShipments"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/FetchedResourceResponse403"
+          },
+          "404": {
+            "$ref": "#/components/responses/FetchedResourceResponse404"
+          },
+          "409": {
+            "$ref": "#/components/responses/FetchedResourceResponse409"
+          },
+          "410": {
+            "$ref": "#/components/responses/FetchedResourceResponse410"
+          }
+        }
+      }
+    },
+    "/api/v1/leases": {
+      "post": {
+        "tags": [
+          "Leasing (Pull)"
+        ],
+        "summary": "Create a lease for available resources",
+        "operationId": "createLease",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreateLeaseResponse201"
+          },
+          "400": {
+            "$ref": "#/components/responses/CreateLeaseResponse400"
+          },
+          "403": {
+            "$ref": "#/components/responses/CreateLeaseResponse403"
+          }
+        }
+      }
+    },
+    "/api/v1/leases/{leaseId}/items": {
+      "get": {
+        "tags": [
+          "Leasing (Pull)"
+        ],
+        "summary": "Retrieve the resources associated with a lease (paginated)",
+        "operationId": "getLeaseItems",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LeaseIdPathParam"
+          },
+          {
+            "$ref": "#/components/parameters/CursorQueryParam"
+          },
+          {
+            "$ref": "#/components/parameters/PageSizeQueryParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/GetLeaseResponse200"
+          },
+          "400": {
+            "$ref": "#/components/responses/GetLeaseResponse400"
+          },
+          "403": {
+            "$ref": "#/components/responses/GetLeaseResponse403"
+          },
+          "404": {
+            "$ref": "#/components/responses/GetLeaseResponse404"
+          },
+          "410": {
+            "$ref": "#/components/responses/GetLeaseResponse410"
+          }
+        }
+      }
+    },
+    "/api/v1/stockmover/internal-movements": {
+      "post": {
+        "tags": [
+          "Inventory (Push)"
+        ],
+        "summary": "Create internal movement",
+        "operationId": "createResourceInternalMovements",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModeQueryParam"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceRequestInternalMovements"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreateResourceResponse201"
+          },
+          "400": {
+            "$ref": "#/components/responses/CreateResourceResponse400"
+          },
+          "403": {
+            "$ref": "#/components/responses/CreateResourceResponse403"
+          },
+          "409": {
+            "$ref": "#/components/responses/CreateResourceResponse409"
+          }
+        }
+      }
+    },
+    "/api/v1/stockmover/service-invoices": {
+      "post": {
+        "tags": [
+          "Service Invoices (Push)"
+        ],
+        "summary": "Create a service invoice",
+        "operationId": "createResourceServiceInvoices",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModeQueryParam"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceRequestServiceInvoices"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreateResourceResponse201"
+          },
+          "400": {
+            "$ref": "#/components/responses/CreateResourceResponse400"
+          },
+          "403": {
+            "$ref": "#/components/responses/CreateResourceResponse403"
+          },
+          "409": {
+            "$ref": "#/components/responses/CreateResourceResponse409"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password",
+          "client_id",
+          "client_secret"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateResourceRequestInboundReceipts": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateResourceRequestBaseSlave"
+          },
+          {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "properties": {
+              "item": {
+                "$ref": "#/components/schemas/InboundReceipt"
+              }
+            }
+          }
+        ]
+      },
+      "CreateResourceRequestBaseSlave": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateResourceRequestBaseMaster"
+          },
+          {
+            "type": "object",
+            "required": [
+              "parentResourceId"
+            ],
+            "properties": {
+              "parentResourceId": {
+                "type": "string",
+                "description": "Identifier of the parent or master resource linked to this resource, if applicable",
+                "example": "r_100"
+              },
+              "parentWorkflowStatusOnCreate": {
+                "type": "string",
+                "description": "Workflow status assigned to the parent resource when this resource is created",
+                "example": "NEW_STATUS"
+              }
+            }
+          }
+        ]
+      },
+      "CreateResourceRequestBaseMaster": {
+        "type": "object",
+        "required": [
+          "companyCode",
+          "workflowCode"
+        ],
+        "properties": {
+          "companyCode": {
+            "type": "string",
+            "description": "Code of the company that owns the resource data",
+            "example": "100"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "workflowCode": {
+            "type": "string",
+            "description": "Workflow code that determines the orchestration rules to be applied to the resource",
+            "example": "WF01"
+          },
+          "workflowStatus": {
+            "type": "string",
+            "example": "TO_DO"
+          },
+          "sourceResourceKey": {
+            "type": "string",
+            "description": "Identifier of the resource in the source system (producer), unique within the source system and collection",
+            "example": "XXX-DDDDD-BBBBB"
+          }
+        }
+      },
+      "Priority": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "example": 3,
+        "description": "Priority assigned to the document to determine its processing order.\nAllowed values:\n- `1`: urgent\n- `2`: high-priority\n- `3`: normal\n- `4`: low-priority\n"
+      },
+      "InboundReceipt": {
+        "description": "Open-stock receipt for a loose-goods ASN. The parent shipment determines the receipt context.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InboundReceiptLooseGoodsOpenStock"
+          }
+        ]
+      },
+      "InboundReceiptLooseGoodsOpenStock": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InboundReceiptBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "receivedOpenStockItems"
+            ],
+            "properties": {
+              "receivedOpenStockItems": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/InboundReceiptOpenStockLooseGoods"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "InboundReceiptBase": {
+        "type": "object",
+        "properties": {
+          "arrived": {
+            "type": "boolean",
+            "default": false,
+            "description": "Confirms that the goods have been received"
+          },
+          "completed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Confirms that ASN receiving has been completed"
+          }
+        }
+      },
+      "InboundReceiptOpenStockLooseGoods": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InboundReceiptOpenStockBase"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "InboundReceiptOpenStockBase": {
+        "type": "object",
+        "required": [
+          "inboundShipmentLineNumber",
+          "skuCode",
+          "receivedQuantity",
+          "storageLocation"
+        ],
+        "properties": {
+          "inboundShipmentLineNumber": {
+            "type": "number"
+          },
+          "skuCode": {
+            "type": "string"
+          },
+          "receivedQuantity": {
+            "type": "number"
+          },
+          "storageLocation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorageLocation"
+              }
+            ]
+          },
+          "traceabilityDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityDetail"
+            }
+          }
+        }
+      },
+      "StorageLocation": {
+        "description": "Storage location and stock attributes",
+        "type": "object",
+        "required": [
+          "plantCode",
+          "locationCode"
+        ],
+        "properties": {
+          "plantCode": {
+            "type": "string",
+            "description": "Plant code"
+          },
+          "locationCode": {
+            "type": "string",
+            "description": "Storage location code"
+          },
+          "cell": {
+            "type": "string",
+            "description": "Cell code within the storage location",
+            "nullable": true
+          }
+        }
+      },
+      "TraceabilityDetail": {
+        "type": "object",
+        "required": [
+          "referenceType",
+          "referenceValue",
+          "quantity"
+        ],
+        "description": "Traceability reference associated with the line item.",
+        "properties": {
+          "referenceType": {
+            "type": "string",
+            "enum": [
+              "serial_number",
+              "batch_number"
+            ],
+            "description": "Type of traceability reference.\n\nAllowed values:\n- `serial_number`: unique serial number assigned to a single item\n- `batch_number`: production batch identifier shared by one or more items\n"
+          },
+          "referenceValue": {
+            "type": "string",
+            "description": "Value of the traceability reference."
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity of items associated with the traceability reference. For `serial_number`, this value is typically 1."
+          },
+          "serialAdditionalAttributes": {
+            "type": "array",
+            "description": "List of additional attributes for the traceability reference",
+            "items": {
+              "type": "object",
+              "required": [
+                "attributeCode"
+              ],
+              "properties": {
+                "attributeCode": {
+                  "type": "string",
+                  "description": "Code identifying the attribute.",
+                  "example": "ret_price"
+                },
+                "stringValue": {
+                  "type": "string",
+                  "description": "Text value of the attribute."
+                },
+                "numberValue": {
+                  "type": "number",
+                  "description": "Numeric value of the attribute."
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "stringValue"
+                  ],
+                  "not": {
+                    "required": [
+                      "numberValue"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "numberValue"
+                  ],
+                  "not": {
+                    "required": [
+                      "stringValue"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ResourceStatus": {
+        "type": "object",
+        "description": "Current workflow status information of a resource.",
+        "required": [
+          "resourceId",
+          "workflowStatus"
+        ],
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "description": "Internal identifier of the resource.",
+            "example": "r_123"
+          },
+          "workflowCode": {
+            "type": "string",
+            "description": "Workflow code associated with the resource.",
+            "example": "WF01"
+          },
+          "workflowStatus": {
+            "type": "string",
+            "description": "Current workflow status of the resource.",
+            "example": "WF_STATUS"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "FetchedResourceResponseInboundShipments": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FetchedResourceResponseBaseMaster"
+          },
+          {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "properties": {
+              "item": {
+                "$ref": "#/components/schemas/InboundShipment"
+              }
+            }
+          }
+        ]
+      },
+      "FetchedResourceResponseBaseMaster": {
+        "type": "object",
+        "description": "Base metadata returned together with a fetched resource.",
+        "required": [
+          "resourceId",
+          "companyCode",
+          "workflowCode",
+          "workflowStatus"
+        ],
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "description": "Internal identifier of the resource.",
+            "example": "r_123"
+          },
+          "companyCode": {
+            "type": "string",
+            "description": "Code of the company that owns the resource.",
+            "example": "100"
+          },
+          "workflowCode": {
+            "type": "string",
+            "description": "Workflow code associated with the resource.",
+            "example": "WF01"
+          },
+          "workflowStatus": {
+            "type": "string",
+            "description": "Current workflow status of the resource.",
+            "example": "READY_TO_RECEIVE"
+          },
+          "sourceResourceKey": {
+            "type": "string",
+            "description": "Identifier of the resource in the source system.",
+            "example": ""
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          }
+        }
+      },
+      "InboundShipment": {
+        "description": "Loose-goods ASN with SKU details.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InboundShipmentLooseGoods"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "asnType",
+          "mapping": {
+            "loose_goods": "#/components/schemas/InboundShipmentLooseGoods"
+          }
+        }
+      },
+      "InboundShipmentLooseGoods": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InboundShipmentBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "asnType",
+              "skuDetails"
+            ],
+            "properties": {
+              "asnType": {
+                "type": "string",
+                "enum": [
+                  "loose_goods"
+                ],
+                "description": "Loose goods identified by SKU."
+              },
+              "skuDetails": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/InboundShipmentSku"
+                },
+                "description": "ASN lines, identified by SKU"
+              }
+            }
+          }
+        ]
+      },
+      "InboundShipmentBase": {
+        "type": "object",
+        "properties": {
+          "receivingPlantCode": {
+            "type": "string",
+            "description": "Warehouse or plant code where the inbound shipment is expected or received"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/LogisticsParty"
+          },
+          "referenceDocuments": {
+            "$ref": "#/components/schemas/ReferenceDocuments"
+          },
+          "receivingReasonCode": {
+            "type": "string",
+            "description": "Code identifying the receiving reason"
+          },
+          "physicalMeasurements": {
+            "$ref": "#/components/schemas/PhysicalMeasurements"
+          },
+          "transportDetails": {
+            "$ref": "#/components/schemas/TransportDetails"
+          },
+          "estimatedArrivalDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2024-11-29",
+            "description": "Expected delivery date"
+          },
+          "putawayRules": {
+            "$ref": "#/components/schemas/PutawayRules"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes at document level"
+          },
+          "attachments": {
+            "type": "array",
+            "description": "List of attachments associated with the inbound shipment document",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "valueAddedServices": {
+            "type": "array",
+            "description": "List of value-added services requested for the inbound shipment",
+            "items": {
+              "$ref": "#/components/schemas/ValueAddedService"
+            }
+          },
+          "skuCatalog": {
+            "$ref": "#/components/schemas/SkuCatalog"
+          },
+          "arrivalDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Actual delivery date and time at the warehouse"
+          },
+          "completionDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time when ASN receiving is completed; any required adjustments may be generated at this stage"
+          }
+        }
+      },
+      "LogisticsParty": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LogisticsPartyBusinessPartner"
+          },
+          {
+            "$ref": "#/components/schemas/LogisticsPartyPlant"
+          },
+          {
+            "$ref": "#/components/schemas/LogisticsPartyUnregistered"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "partyType",
+          "mapping": {
+            "business_partner": "#/components/schemas/LogisticsPartyBusinessPartner",
+            "plant": "#/components/schemas/LogisticsPartyPlant",
+            "unregistered_party": "#/components/schemas/LogisticsPartyUnregistered"
+          }
+        },
+        "description": "Generic shipment party used in document roles such as sender, shipTo, consignee."
+      },
+      "LogisticsPartyBusinessPartner": {
+        "type": "object",
+        "required": [
+          "partyType",
+          "party"
+        ],
+        "properties": {
+          "partyType": {
+            "type": "string",
+            "enum": [
+              "business_partner"
+            ],
+            "description": "Type of shipment party.\nAllowed values:\n- `business_partner`: the party is an external business partner\n"
+          },
+          "party": {
+            "$ref": "#/components/schemas/BusinessPartnerWithDoor"
+          },
+          "contactDetails": {
+            "$ref": "#/components/schemas/ContactDetails"
+          }
+        }
+      },
+      "BusinessPartnerWithDoor": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BusinessPartner"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "door": {
+                "type": "object",
+                "description": "Alternate delivery address associated with the BusinessPartner",
+                "properties": {
+                  "doorCode": {
+                    "type": "string",
+                    "description": "Code identifying the alternate delivery address"
+                  },
+                  "internalDescription": {
+                    "type": "string",
+                    "description": "Internal business description of the door"
+                  },
+                  "alternativeLegalName": {
+                    "type": "string",
+                    "description": "Alternative Legal entity name to be used in the postal address"
+                  },
+                  "address": {
+                    "$ref": "#/components/schemas/PostalAddress"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "BusinessPartner": {
+        "type": "object",
+        "properties": {
+          "businessPartnerCode": {
+            "type": "string",
+            "example": "00004567",
+            "description": "Unique code identifying the Business Partner"
+          },
+          "legalName": {
+            "type": "string",
+            "example": "DFL Srl",
+            "description": "Legal entity name"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PostalAddress"
+          }
+        }
+      },
+      "PostalAddress": {
+        "type": "object",
+        "properties": {
+          "addressLine1": {
+            "type": "string",
+            "example": "Via Lorenzo Perosi 91",
+            "description": "Primary street address line"
+          },
+          "addressLine2": {
+            "type": "string",
+            "example": "Building C, Dock 3",
+            "description": "Secondary address line, if applicable"
+          },
+          "locality": {
+            "type": "string",
+            "example": "Padova",
+            "description": "City, town, or locality"
+          },
+          "district": {
+            "type": "string",
+            "description": "District, county, borough, or other lower-level administrative area, if applicable"
+          },
+          "countrySubdivisionCode": {
+            "type": "string",
+            "example": "IT-PD",
+            "description": "Country subdivision code, preferably in ISO 3166-2 format (for example `IT-PD`, `US-NY`)"
+          },
+          "countrySubdivisionName": {
+            "type": "string",
+            "example": "Padova",
+            "description": "Name of the country subdivision (state, province, region, or equivalent), if applicable"
+          },
+          "postalCode": {
+            "type": "string",
+            "example": "35132",
+            "description": "Postal code or ZIP code"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "IT",
+            "description": "Country code in ISO 3166-1 alpha-2 format"
+          }
+        }
+      },
+      "ContactDetails": {
+        "type": "object",
+        "description": "Contact details and operational notes associated with a party or location.",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Contact phone number associated with the party or location",
+            "example": "+39 049 1234567"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Contact email associated with the party or location",
+            "example": "logistics@example.com"
+          },
+          "contactName": {
+            "type": "string",
+            "description": "Contact person associated with the party or location",
+            "example": "Mario Rossi"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional notes useful for delivery, pickup or identification",
+            "example": "Delivery allowed from 08:00 to 12:00. Ask for dock 3."
+          }
+        }
+      },
+      "LogisticsPartyPlant": {
+        "type": "object",
+        "required": [
+          "partyType",
+          "party"
+        ],
+        "properties": {
+          "partyType": {
+            "type": "string",
+            "enum": [
+              "plant"
+            ],
+            "description": "Type of shipment party.\nAllowed values:\n- `plant`: the party is a plant/warehouse\n"
+          },
+          "party": {
+            "$ref": "#/components/schemas/Plant"
+          },
+          "contactDetails": {
+            "$ref": "#/components/schemas/ContactDetails"
+          }
+        }
+      },
+      "Plant": {
+        "type": "object",
+        "properties": {
+          "plantCode": {
+            "type": "string",
+            "example": "WHS02",
+            "description": "Unique code identifying the plant"
+          },
+          "internalDescription": {
+            "type": "string",
+            "example": "Finish Product",
+            "description": "Internal business description of the plant"
+          },
+          "legalName": {
+            "type": "string",
+            "example": "DFL Srl",
+            "description": "Legal entity name to be used in the postal address"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PostalAddress"
+          }
+        }
+      },
+      "LogisticsPartyUnregistered": {
+        "type": "object",
+        "required": [
+          "partyType",
+          "party"
+        ],
+        "properties": {
+          "partyType": {
+            "type": "string",
+            "enum": [
+              "unregistered_party"
+            ],
+            "description": "Type of shipment party.\nAllowed values:\n- `unregistered_party`: the party is defined only by ad hoc name/address information provided in the business document, without a supporting master data record\n"
+          },
+          "party": {
+            "$ref": "#/components/schemas/UnregisteredParty"
+          },
+          "contactDetails": {
+            "$ref": "#/components/schemas/ContactDetails"
+          }
+        }
+      },
+      "UnregisteredParty": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name to be shown in the business document for the temporary party not managed in master data"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PostalAddress"
+          }
+        }
+      },
+      "ReferenceDocuments": {
+        "type": "array",
+        "description": "List of reference documents",
+        "items": {
+          "type": "object",
+          "required": [
+            "documentNumber"
+          ],
+          "properties": {
+            "documentType": {
+              "type": "string",
+              "description": "Type of reference document",
+              "example": "invoice"
+            },
+            "documentNumber": {
+              "type": "string",
+              "description": "Reference number of the document",
+              "example": "PFG/2024/122425454"
+            },
+            "documentDate": {
+              "type": "string",
+              "format": "date",
+              "example": "2024-11-22",
+              "description": "Date of the reference document in ISO 8601 format (YYYY-MM-DD)"
+            }
+          }
+        }
+      },
+      "PhysicalMeasurements": {
+        "type": "object",
+        "description": "Physical measurements of the logistic entity.",
+        "properties": {
+          "weightUom": {
+            "type": "string",
+            "description": "Unit of measure for weight."
+          },
+          "netWeight": {
+            "type": "number",
+            "description": "Net weight."
+          },
+          "grossWeight": {
+            "type": "number",
+            "description": "Gross weight."
+          },
+          "volumeUom": {
+            "type": "string",
+            "description": "Unit of measure for volume."
+          },
+          "volume": {
+            "type": "number",
+            "description": "Volume."
+          },
+          "dimensionUom": {
+            "type": "string",
+            "description": "Unit of measure for dimensions."
+          },
+          "length": {
+            "type": "number",
+            "description": "Length."
+          },
+          "width": {
+            "type": "number",
+            "description": "Width."
+          },
+          "height": {
+            "type": "number",
+            "description": "Height."
+          }
+        }
+      },
+      "TransportDetails": {
+        "type": "object",
+        "description": "Transport-related details associated with the logistic document",
+        "properties": {
+          "carrier": {
+            "type": "string",
+            "description": "Carrier responsible for shipment"
+          },
+          "standardCarrierAlphaCode": {
+            "type": "string"
+          },
+          "carrierService": {
+            "type": "string"
+          },
+          "transportMode": {
+            "type": "string",
+            "description": "Transport mode"
+          },
+          "deliveryTerms": {
+            "type": "string",
+            "description": "Incoterms rule"
+          },
+          "incotermRule": {
+            "type": "string"
+          },
+          "namedPlace": {
+            "type": "string",
+            "description": "Incoterms destination"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "description": "Shipment tracking number"
+          },
+          "masterAirWaybill": {
+            "type": "string",
+            "description": "Master Air Waybill number"
+          },
+          "houseAirWaybill": {
+            "type": "string",
+            "description": "House Air Waybill number"
+          }
+        }
+      },
+      "PutawayRules": {
+        "type": "array",
+        "description": "Putaway rules that associate a goods classification identified during receiving with the destination storage location to be used.",
+        "items": {
+          "type": "object",
+          "required": [
+            "receivingClassification",
+            "destinationStorageLocation"
+          ],
+          "properties": {
+            "receivingClassification": {
+              "type": "string",
+              "enum": [
+                "first_quality",
+                "second_quality",
+                "non_conforming_goods",
+                "excess_goods",
+                "goods_to_be_inspected",
+                "goods_to_be_returned"
+              ],
+              "description": "Classification assigned during receiving.\nAllowed values:\n- `first_quality`: goods classified as first quality\n- `second_quality`: goods classified as second quality\n- `excess_goods`: goods received in excess of the expected quantity\n- `non_conforming_goods`: non-conforming goods\n- `goods_to_be_inspected`: goods pending inspection\n- `goods_to_be_returned`: goods to be returned to the sender\n"
+            },
+            "destinationStorageLocation": {
+              "$ref": "#/components/schemas/StorageLocation"
+            }
+          }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "description": "Attachment metadata and content reference associated with a document or document line.",
+        "required": [
+          "documentTypeCode"
+        ],
+        "properties": {
+          "documentTypeCode": {
+            "type": "string",
+            "description": "Code identifying the document type.",
+            "example": "invoice"
+          },
+          "documentGuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "GUID of the document in the document management module."
+          },
+          "documentContent": {
+            "type": "string",
+            "format": "byte",
+            "description": "Base64-encoded document content."
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "documentGuid"
+            ],
+            "not": {
+              "required": [
+                "documentContent"
+              ]
+            }
+          },
+          {
+            "required": [
+              "documentContent"
+            ],
+            "not": {
+              "required": [
+                "documentGuid"
+              ]
+            }
+          }
+        ]
+      },
+      "ValueAddedService": {
+        "type": "object",
+        "description": "Value-added service requested for the document or document line",
+        "required": [
+          "serviceCode"
+        ],
+        "properties": {
+          "serviceCode": {
+            "type": "string",
+            "description": "Code identifying the requested value-added service.",
+            "example": "labeling"
+          },
+          "serviceAttributes": {
+            "type": "array",
+            "description": "List of attributes defining how the value-added service must be performed.",
+            "items": {
+              "$ref": "#/components/schemas/ValueAddedServiceAttribute"
+            }
+          }
+        }
+      },
+      "ValueAddedServiceAttribute": {
+        "type": "object",
+        "description": "Attribute defining a service option or execution parameter for a value-added service.",
+        "required": [
+          "attributeCode"
+        ],
+        "properties": {
+          "attributeCode": {
+            "type": "string",
+            "description": "Code identifying the service attribute.",
+            "example": "print_template"
+          },
+          "stringValue": {
+            "type": "string",
+            "description": "String value of the service attribute.",
+            "example": "TEMPLATE_A4"
+          },
+          "numberValue": {
+            "type": "number",
+            "description": "Numeric value of the service attribute.",
+            "example": 2
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "stringValue"
+            ],
+            "not": {
+              "required": [
+                "numberValue"
+              ]
+            }
+          },
+          {
+            "required": [
+              "numberValue"
+            ],
+            "not": {
+              "required": [
+                "stringValue"
+              ]
+            }
+          }
+        ]
+      },
+      "SkuCatalog": {
+        "type": "array",
+        "description": "List of SKU master data referenced by the document lines.",
+        "items": {
+          "$ref": "#/components/schemas/Sku"
+        }
+      },
+      "Sku": {
+        "type": "object",
+        "description": "SKU definition that represents the stock-managed item identified by the commercial product and its optional stock addon.",
+        "required": [
+          "skuCode",
+          "product"
+        ],
+        "properties": {
+          "skuCode": {
+            "type": "string",
+            "description": "SKU code identifying the stock-managed item. It corresponds to the logistic barcode resulting from the combination of `product` and the optional `productStockAddon`. When no addon is managed, `skuCode` is equal to `product.productCode`.",
+            "example": "2000001234567"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Product"
+          },
+          "productStockAddon": {
+            "$ref": "#/components/schemas/ProductStockAddon"
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "description": "Commercial product master data.",
+        "required": [
+          "productCode"
+        ],
+        "properties": {
+          "productCode": {
+            "type": "string",
+            "description": "Product code corresponding to the EAN13 code of the commercial product.",
+            "example": "8051234567890"
+          },
+          "productDescription": {
+            "type": "string",
+            "description": "Product description"
+          },
+          "style": {
+            "type": "string",
+            "description": "Style code"
+          },
+          "styleDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "Color code",
+            "nullable": true
+          },
+          "colorDescription": {
+            "type": "string",
+            "description": "Color description",
+            "nullable": true
+          },
+          "prodVariant": {
+            "type": "string",
+            "description": "Production Variant",
+            "nullable": true
+          },
+          "fitVariant": {
+            "type": "string",
+            "description": "Body Measurement Variant",
+            "nullable": true
+          },
+          "customVariant": {
+            "type": "string",
+            "description": "Customization Variant",
+            "nullable": true
+          },
+          "measure": {
+            "type": "string",
+            "description": "Measure",
+            "nullable": true
+          },
+          "sizeGrid": {
+            "type": "string",
+            "description": "Size grid",
+            "nullable": true
+          },
+          "size": {
+            "type": "string",
+            "description": "Size",
+            "nullable": true
+          },
+          "physicalMeasurements": {
+            "$ref": "#/components/schemas/PhysicalMeasurements"
+          },
+          "additionalAttributes": {
+            "type": "array",
+            "description": "List of additional attributes for the product",
+            "items": {
+              "type": "object",
+              "required": [
+                "attributeCode"
+              ],
+              "properties": {
+                "attributeCode": {
+                  "type": "string",
+                  "description": "Code identifying the attribute.",
+                  "example": "ret_price"
+                },
+                "stringValue": {
+                  "type": "string",
+                  "description": "Text value of the attribute."
+                },
+                "numberValue": {
+                  "type": "number",
+                  "description": "Numeric value of the attribute."
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "stringValue"
+                  ],
+                  "not": {
+                    "required": [
+                      "numberValue"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "numberValue"
+                  ],
+                  "not": {
+                    "required": [
+                      "stringValue"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ProductStockAddon": {
+        "type": "object",
+        "description": "Optional stock-specific addon that, together with the commercial product, identifies the stock-managed item.",
+        "properties": {
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status",
+            "nullable": true
+          },
+          "season": {
+            "type": "string",
+            "description": "Season",
+            "nullable": true
+          },
+          "countryOfOrigin": {
+            "type": "string",
+            "description": "Country of origin",
+            "nullable": true
+          },
+          "preferentialOrigin": {
+            "type": "boolean",
+            "description": "Preferential Origin",
+            "nullable": true
+          },
+          "heightClass": {
+            "type": "string",
+            "description": "Height class",
+            "nullable": true
+          },
+          "batchNumber": {
+            "type": "string",
+            "description": "Batch number",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "certificate": {
+            "type": "string",
+            "nullable": true
+          },
+          "license": {
+            "type": "string",
+            "nullable": true
+          },
+          "stockSupplyReference": {
+            "type": "string",
+            "description": "Supply reference managed as a stock-level attribute",
+            "nullable": true
+          },
+          "additionalStockAttribute1": {
+            "type": "string",
+            "nullable": true
+          },
+          "additionalStockAttribute2": {
+            "type": "string",
+            "nullable": true
+          },
+          "additionalStockAttribute3": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "InboundShipmentSku": {
+        "type": "object",
+        "properties": {
+          "lineNumber": {
+            "type": "number"
+          },
+          "skuCode": {
+            "type": "string",
+            "description": "SKU identifying the product to be received"
+          },
+          "quantityUom": {
+            "type": "string",
+            "description": "Unit of measure for the quantity"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity expected or received for the line"
+          },
+          "defaultClassification": {
+            "type": "string",
+            "description": "Classification assigned to the received goods in the absence of exceptions"
+          },
+          "operationalSupplyReference": {
+            "type": "string",
+            "description": "Supply reference used to organize receiving or counting operations for the document line. This reference is operational and does not necessarily become a stock-level attribute"
+          },
+          "qualityControl": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether quality control is required"
+          },
+          "hanging": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the goods are hanging garments"
+          },
+          "cites": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the goods include materials subject to CITES regulations"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Line notes"
+          },
+          "skuAttachments": {
+            "type": "array",
+            "description": "List of attachments associated with the inbound shipment line",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "skuValueAddedServices": {
+            "type": "array",
+            "description": "List of value-added services requested for the inbound shipment line",
+            "items": {
+              "$ref": "#/components/schemas/ValueAddedService"
+            }
+          }
+        }
+      },
+      "CreateLeaseRequest": {
+        "type": "object",
+        "description": "Request to create a lease for available resources.",
+        "required": [
+          "resources"
+        ],
+        "properties": {
+          "resources": {
+            "type": "array",
+            "description": "List of resource filters used to select the resources to be leased.",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/LeaseResourceFilter"
+            }
+          },
+          "leaseDurationMinutes": {
+            "type": "integer",
+            "description": "Lease duration in minutes.",
+            "default": 60,
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100,
+            "description": "Maximum number of resources returned in each page of the lease response."
+          },
+          "maxLeaseItems": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of resources that can be associated with the lease.\nIf omitted, all eligible resources are associated with the lease.\nIf provided, only the first `maxLeaseItems` eligible resources are reserved in the lease,\naccording to the server-side ordering rules.\n"
+          }
+        }
+      },
+      "LeaseResourceFilter": {
+        "type": "object",
+        "description": "Filter criteria used to select resources eligible for leasing.",
+        "required": [
+          "collection"
+        ],
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "collection": {
+            "$ref": "#/components/schemas/Collection"
+          },
+          "companies": {
+            "type": "array",
+            "description": "List of company codes for which resources must be retrieved.",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "100"
+            ]
+          },
+          "workflowStatuses": {
+            "type": "array",
+            "description": "List of workflow statuses in which the resources to be retrieved may currently be found.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Collection": {
+        "type": "string",
+        "enum": [
+          "inbound-shipments"
+        ]
+      },
+      "LeaseResponse": {
+        "type": "object",
+        "description": "Lease response containing lease information and the leased resources.",
+        "required": [
+          "leaseId",
+          "expireAt",
+          "resources",
+          "page"
+        ],
+        "properties": {
+          "leaseId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Lease session identifier. Null when no resources are leased."
+          },
+          "expireAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Lease expiration timestamp (`now() + leaseDurationMinutes`). Null when no resources are leased."
+          },
+          "resources": {
+            "type": "array",
+            "description": "Leased resources, grouped by collection and workflow status.",
+            "items": {
+              "$ref": "#/components/schemas/LeasedResourceGroup"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        }
+      },
+      "LeasedResourceGroup": {
+        "type": "object",
+        "description": "Group of leased resources belonging to the same collection and workflow status.",
+        "required": [
+          "collection",
+          "workflowStatus",
+          "items"
+        ],
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "collection": {
+            "$ref": "#/components/schemas/Collection"
+          },
+          "workflowCode": {
+            "type": "string",
+            "description": "Workflow shared by the resources in the group."
+          },
+          "workflowStatus": {
+            "type": "string",
+            "description": "Workflow status shared by the resources in the group."
+          },
+          "companyCode": {
+            "type": "string",
+            "description": "Code of the company that owns the resource.",
+            "example": "100"
+          },
+          "items": {
+            "type": "array",
+            "description": "List of leased resources in the group.",
+            "items": {
+              "$ref": "#/components/schemas/LeasedResourceItem"
+            }
+          }
+        }
+      },
+      "LeasedResourceItem": {
+        "type": "object",
+        "description": "Summary information of a leased resource.",
+        "required": [
+          "resourceId",
+          "priority"
+        ],
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "description": "Internal identifier of the leased resource.",
+            "example": "r_123"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "description": "Pagination information for paged responses.",
+        "required": [
+          "pageSize",
+          "nextCursor"
+        ],
+        "properties": {
+          "pageSize": {
+            "type": "integer",
+            "description": "Maximum number of items returned in the current page."
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor token for the next page. Null when no further page is available."
+          }
+        }
+      },
+      "CreateResourceRequestInternalMovements": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateResourceRequestBaseMaster"
+          },
+          {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "properties": {
+              "item": {
+                "$ref": "#/components/schemas/InternalMovement"
+              }
+            }
+          }
+        ]
+      },
+      "InternalMovement": {
+        "type": "object",
+        "description": "Internal stock movement between storage locations, optionally including\nSKU transformation.\n",
+        "required": [
+          "plantCode",
+          "movementDate",
+          "movementType",
+          "storageLocation",
+          "lines"
+        ],
+        "properties": {
+          "plantCode": {
+            "type": "string",
+            "description": "Plant or warehouse code where the movement is performed",
+            "example": "WHS01"
+          },
+          "movementDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Movement date in ISO 8601 format (YYYY-MM-DD)",
+            "example": "2026-03-18"
+          },
+          "movementType": {
+            "type": "string",
+            "description": "Type of internal movement",
+            "enum": [
+              "supplier_receipt",
+              "customer_goods_issue",
+              "positive_adjustment",
+              "negative_adjustment",
+              "transfer",
+              "sku_transformation",
+              "transfer_with_sku_transformation"
+            ],
+            "example": "transfer"
+          },
+          "movementReason": {
+            "type": "string"
+          },
+          "storageLocation": {
+            "$ref": "#/components/schemas/StorageLocation"
+          },
+          "destinationStorageLocation": {
+            "$ref": "#/components/schemas/StorageLocation"
+          },
+          "businessPartnerCode": {
+            "type": "string",
+            "example": "00004567"
+          },
+          "referenceDocuments": {
+            "$ref": "#/components/schemas/ReferenceDocuments"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes at document level"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "description": "List of movement lines",
+            "items": {
+              "$ref": "#/components/schemas/InternalMovementLine"
+            }
+          }
+        }
+      },
+      "InternalMovementLine": {
+        "type": "object",
+        "description": "Internal movement line",
+        "required": [
+          "lineNumber",
+          "skuCode",
+          "quantity",
+          "quantityUom"
+        ],
+        "properties": {
+          "lineNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Progressive line number",
+            "example": 1
+          },
+          "skuCode": {
+            "type": "string",
+            "example": "2000001234567"
+          },
+          "transformatedSkuCode": {
+            "type": "string",
+            "example": "2000001234567",
+            "description": "Destination product after transformation.\nOmit when no SKU change is involved.\n"
+          },
+          "quantityUom": {
+            "type": "string",
+            "description": "Unit of measure",
+            "example": "PCE"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Moved quantity",
+            "example": 12
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "ServiceInvoice": {
+        "type": "object",
+        "properties": {
+          "invoiceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "invoiceType": {
+            "type": "string",
+            "enum": [
+              "service_invoice"
+            ]
+          },
+          "invoiceReason": {
+            "type": "string"
+          },
+          "businessPartnerCode": {
+            "type": "string",
+            "description": "Business partner code of the service provider."
+          },
+          "referenceDocuments": {
+            "$ref": "#/components/schemas/ReferenceDocuments"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ServiceInvoiceLine"
+            }
+          }
+        },
+        "required": [
+          "invoiceDate",
+          "invoiceType",
+          "businessPartnerCode",
+          "lines"
+        ]
+      },
+      "ServiceInvoiceLine": {
+        "type": "object",
+        "properties": {
+          "lineNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "serviceCode": {
+            "type": "string"
+          },
+          "quantityUom": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency of the unit price.",
+            "example": "EUR"
+          },
+          "costAssignmentDetails": {
+            "$ref": "#/components/schemas/ServiceInvoiceCostAssignmentDetails"
+          }
+        },
+        "required": [
+          "lineNumber",
+          "serviceCode",
+          "quantityUom",
+          "quantity",
+          "unitPrice",
+          "currency"
+        ]
+      },
+      "ServiceInvoiceCostAssignmentDetails": {
+        "type": "object",
+        "properties": {
+          "assignmentRule": {
+            "type": "string",
+            "enum": [
+              "doc",
+              "doc_item"
+            ]
+          },
+          "assignmentDriver": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ServiceInvoiceAssignmentDriver"
+            }
+          }
+        },
+        "required": [
+          "assignmentRule",
+          "assignmentDriver"
+        ]
+      },
+      "ServiceInvoiceAssignmentDriver": {
+        "type": "object",
+        "properties": {
+          "driverCode": {
+            "type": "string",
+            "enum": [
+              "doc",
+              "item"
+            ]
+          },
+          "driverValue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "driverCode",
+          "driverValue"
+        ]
+      },
+      "CreateResourceRequestServiceInvoices": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateResourceRequestBaseMaster"
+          },
+          {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "properties": {
+              "item": {
+                "$ref": "#/components/schemas/ServiceInvoice"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "ModeQueryParam": {
+        "name": "mode",
+        "in": "query",
+        "required": false,
+        "description": "Data Handling Mode:\n- insert: the system imports/maps/validates/persists the payload\n- pass-through: forwards it unchanged to the intended destination\n",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "insert",
+            "pass-through"
+          ],
+          "default": "insert"
+        }
+      },
+      "LeaseIdPathParam": {
+        "name": "leaseId",
+        "in": "path",
+        "required": true,
+        "description": "Identificativo lease (es. l_12345).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ResourceIdPathParam": {
+        "name": "resourceId",
+        "in": "path",
+        "required": true,
+        "description": "Identificativo risorsa (es. r_123).",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "CursorQueryParam": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Token di paginazione (ottenuto dalla chiamata precedente).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "PageSizeQueryParam": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "description": "Numero massimo di risorse restituite (default 100, max 200).",
+        "schema": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 200
+        }
+      }
+    },
+    "responses": {
+      "CreateResourceResponse201": {
+        "description": "Resource created",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ResourceStatus"
+            }
+          }
+        }
+      },
+      "CreateResourceResponse400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidMode": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_MODE",
+                    "message": "Invalid value for query parameter 'mode'.",
+                    "details": {
+                      "parameter": "mode",
+                      "provided": "pass-through",
+                      "allowed": [
+                        "insert",
+                        "pass-through"
+                      ]
+                    }
+                  }
+                }
+              },
+              "invalidWorkflow": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_WORKFLOW",
+                    "message": "Unknown or not enabled workflowCode.",
+                    "details": {
+                      "workflowCode": "WF01"
+                    }
+                  }
+                }
+              },
+              "validationError": {
+                "value": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Request body validation failed for mode 'insert'.",
+                    "details": {
+                      "violations": [
+                        {
+                          "path": "$.item.amount",
+                          "reason": "REQUIRED",
+                          "message": "Field 'amount' is required."
+                        },
+                        {
+                          "path": "$.item.currency",
+                          "reason": "INVALID_VALUE",
+                          "message": "Allowed values: EUR, USD."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateResourceResponse403": {
+        "description": "Operation not allowed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "missingProducerAssociation": {
+                "value": {
+                  "error": {
+                    "code": "MISSING_PRODUCER_ASSOCIATION",
+                    "message": "No producer system is associated with the current user/consumer."
+                  }
+                }
+              },
+              "companyForbidden": {
+                "value": {
+                  "error": {
+                    "code": "COMPANY_FORBIDDEN",
+                    "message": "You are not allowed to operate on the specified company.",
+                    "details": {
+                      "companyCode": "100"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateInboundReceiptResponse409": {
+        "description": "Conflict (duplicate)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "duplicateResourceProdId": {
+                "value": {
+                  "error": {
+                    "code": "DUPLICATE_RESOURCE_PROD_ID",
+                    "message": "A resource with the same resourceProdId already exists.",
+                    "details": {
+                      "sourceResourceKey": "XXX-DDDDD-BBBBB",
+                      "existingResourceKey": "r_123"
+                    }
+                  }
+                }
+              },
+              "invalidParentStateTransition": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_STATE_TRANSITION",
+                    "message": "Transition from IN_PROGRESS to PROCESSED is not allowed for parent resource.",
+                    "details": {
+                      "currentStatus": "IN_PROGRESS",
+                      "requestedStatus": "PROCESSED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FetchedResourceResponse403": {
+        "description": "Operation not allowed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "missingConsumerAssociation": {
+                "value": {
+                  "error": {
+                    "code": "MISSING_CONSUMER_ASSOCIATION",
+                    "message": "No consumer system is associated with the current user/consumer."
+                  }
+                }
+              },
+              "notLeaseOwner": {
+                "value": {
+                  "error": {
+                    "code": "NOT_LEASE_OWNER",
+                    "message": "You are not allowed to access this lease.",
+                    "details": {
+                      "leaseId": "l_12345"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FetchedResourceResponse404": {
+        "description": "Lease or resource not found / resource not included in the lease",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidLeaseId": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_LEASE_ID",
+                    "message": "Invalid Lease ID."
+                  }
+                }
+              },
+              "invalidResourceId": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_RESOURCE_ID",
+                    "message": "Invalid Resource ID."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FetchedResourceResponse409": {
+        "description": "Workflow status conflict (state changed after lease creation)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "workflowStateMismatch": {
+                "value": {
+                  "error": {
+                    "code": "WORKFLOW_STATE_MISMATCH",
+                    "message": "The resource workflow state has changed since the lease was created.",
+                    "details": {
+                      "leaseId": "l_12345",
+                      "resourceId": "r_123",
+                      "currentWorkflowStatus": "TO_BE_CANCELLED",
+                      "leaseWorkflowStatus": "IN_PROGRESS"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FetchedResourceResponse410": {
+        "description": "Lease expired or resource already consumed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "leaseExpired": {
+                "value": {
+                  "error": {
+                    "code": "LEASE_EXPIRED",
+                    "message": "The lease has expired.",
+                    "details": {
+                      "leaseId": "l_12345",
+                      "expiredAt": "2026-02-27T14:30:00Z"
+                    }
+                  }
+                }
+              },
+              "resourceConsumed": {
+                "value": {
+                  "error": {
+                    "code": "RESOURCE_CONSUMED",
+                    "message": "The resource is no longer available because processing has already been completed successfully.",
+                    "details": {
+                      "leaseId": "l_12345",
+                      "resourceId": "r_123",
+                      "processedAt": "2026-02-27T14:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateLeaseResponse201": {
+        "description": "Lease created (or no resources available)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LeaseResponse"
+            },
+            "examples": {
+              "leaseCreated": {
+                "value": {
+                  "leaseId": "l_12345",
+                  "expireAt": "2026-02-27T14:30:00Z",
+                  "resources": [
+                    {
+                      "module": "stockmover",
+                      "collection": "inbound-shipments",
+                      "workflowCode": "WF01",
+                      "workflowStatus": "READY_TO_RECEIVE",
+                      "companyCode": "100",
+                      "items": [
+                        {
+                          "resourceId": "r_123",
+                          "priority": 3
+                        }
+                      ]
+                    }
+                  ],
+                  "page": {
+                    "pageSize": 100,
+                    "nextCursor": "eyJsZWFzZUlkIjoibF8xMjM0NSIsImN1cnNvciI6IjYifQ=="
+                  }
+                }
+              },
+              "noItems": {
+                "summary": "No leasable resources available",
+                "value": {
+                  "leaseId": null,
+                  "expireAt": null,
+                  "resources": [],
+                  "page": {
+                    "pageSize": 100,
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateLeaseResponse400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidLimit": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_LIMIT",
+                    "message": "Invalid value for parameter 'limit'.",
+                    "details": {
+                      "provided": 1000,
+                      "max": 200
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateLeaseResponse403": {
+        "description": "Operation not allowed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "missingConsumerAssociation": {
+                "value": {
+                  "error": {
+                    "code": "MISSING_CONSUMER_ASSOCIATION",
+                    "message": "No consumer system is associated with the current user/consumer."
+                  }
+                }
+              },
+              "companyForbidden": {
+                "value": {
+                  "error": {
+                    "code": "COMPANY_FORBIDDEN",
+                    "message": "You are not allowed to operate on the specified company.",
+                    "details": {
+                      "companyCode": "100"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetLeaseResponse200": {
+        "description": "Resources associated with the lease",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LeaseResponse"
+            },
+            "examples": {
+              "leaseCreated": {
+                "value": {
+                  "leaseId": "l_12345",
+                  "expireAt": "2026-02-27T14:30:00Z",
+                  "resources": [
+                    {
+                      "module": "stockmover",
+                      "collection": "inbound-shipments",
+                      "workflowCode": "WF01",
+                      "workflowStatus": "READY_TO_RECEIVE",
+                      "companyCode": "100",
+                      "items": [
+                        {
+                          "resourceId": "r_123",
+                          "priority": 3
+                        }
+                      ]
+                    }
+                  ],
+                  "page": {
+                    "pageSize": 100,
+                    "nextCursor": "eyJsZWFzZUlkIjoibF8xMjM0NSIsImN1cnNvciI6IjYifQ=="
+                  }
+                }
+              },
+              "noItems": {
+                "summary": "No leasable resources available",
+                "value": {
+                  "leaseId": null,
+                  "expireAt": null,
+                  "resources": [],
+                  "page": {
+                    "pageSize": 100,
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetLeaseResponse400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidLimit": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_LIMIT",
+                    "message": "Invalid value for parameter 'limit'.",
+                    "details": {
+                      "provided": 1000,
+                      "max": 200
+                    }
+                  }
+                }
+              },
+              "invalidCursor": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_CURSOR",
+                    "message": "Invalid cursor format"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetLeaseResponse403": {
+        "description": "Operation not allowed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "missingConsumerAssociation": {
+                "value": {
+                  "error": {
+                    "code": "MISSING_CONSUMER_ASSOCIATION",
+                    "message": "No consumer system is associated with the current user/consumer."
+                  }
+                }
+              },
+              "notLeaseOwner": {
+                "value": {
+                  "error": {
+                    "code": "NOT_LEASE_OWNER",
+                    "message": "You are not allowed to access this lease.",
+                    "details": {
+                      "leaseId": "l_12345"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetLeaseResponse404": {
+        "description": "Lease ID not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidLeaseId": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_LEASE_ID",
+                    "message": "Invalid Lease ID."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetLeaseResponse410": {
+        "description": "Lease expired",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "leaseExpired": {
+                "value": {
+                  "error": {
+                    "code": "LEASE_EXPIRED",
+                    "message": "The lease has expired.",
+                    "details": {
+                      "leaseId": "l_12345",
+                      "expiredAt": "2026-02-27T14:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateResourceResponse409": {
+        "description": "Conflict (duplicate)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "duplicateResourceProdId": {
+                "value": {
+                  "error": {
+                    "code": "DUPLICATE_RESOURCE_PROD_ID",
+                    "message": "A resource with the same resourceProdId already exists.",
+                    "details": {
+                      "sourceResourceKey": "XXX-DDDDD-BBBBB",
+                      "existingResourceKey": "r_123"
+                    }
+                  }
+                }
+              },
+              "invalidParentStateTransition": {
+                "value": {
+                  "error": {
+                    "code": "INVALID_STATE_TRANSITION",
+                    "message": "Transition from IN_PROGRESS to PROCESSED is not allowed for parent resource.",
+                    "details": {
+                      "currentStatus": "IN_PROGRESS",
+                      "requestedStatus": "PROCESSED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

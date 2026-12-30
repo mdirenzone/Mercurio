@@ -130,6 +130,7 @@ public partial class MercurioDbContext : DbContext
         MapUserTables(modelBuilder);
         MapCatalogTables(modelBuilder);
         MapMonitoringTables(modelBuilder);
+        MapJsonTables(modelBuilder);
     }
 
     private static void MapAudit<T>(EntityTypeBuilder<T> entity, string prefix)

@@ -18,4 +18,8 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dem.Anagrafiche.Tests" />
+  </ItemGroup>
+
 </Project>

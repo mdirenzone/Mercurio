@@ -1,0 +1,57 @@
+[
+  {
+    "order/no": "A1",
+    "customer": "Società \"Blu\"",
+    "ship.date": "2027-01-05T00:00:00Z",
+    "total": 3.75,
+    "boxes": [
+      {
+        "pos": 1,
+        "id": "C1",
+        "total": 1.75,
+        "items": [
+          {
+            "sku": "X",
+            "qty": 1.5,
+            "fragile": true
+          },
+          {
+            "sku": "Y\tlungo",
+            "qty": 0.25
+          }
+        ]
+      },
+      {
+        "pos": 2,
+        "id": "C2",
+        "total": 2,
+        "items": [
+          {
+            "sku": "X",
+            "qty": 2,
+            "fragile": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "order/no": "A2",
+    "customer": null,
+    "ship.date": "2027-01-06T00:00:00Z",
+    "total": 4,
+    "boxes": [
+      {
+        "pos": 1,
+        "id": "C1",
+        "total": 4,
+        "items": [
+          {
+            "sku": "Z",
+            "qty": 4
+          }
+        ]
+      }
+    ]
+  }
+]

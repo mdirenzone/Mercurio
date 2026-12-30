@@ -1,0 +1,58 @@
+{
+  "name": "Conferma di arrivo",
+  "rows": [],
+  "fields": [
+    {
+      "name": "CHIAVE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/rif/1"
+        },
+        {
+          "level": 0,
+          "path": "/rif/0"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "STATO",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/esito"
+        }
+      ],
+      "valueMap": {
+        "10": "ARRIVATA",
+        "20": "RIFIUTATA"
+      },
+      "required": true
+    },
+    {
+      "name": "NOTA",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/nota"
+        }
+      ]
+    },
+    {
+      "name": "IMPORTO",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/totale"
+        }
+      ],
+      "type": "number",
+      "decimals": 2
+    }
+  ],
+  "csv": {
+    "quoting": "always",
+    "unsafeTextReplacement": " "
+  }
+}

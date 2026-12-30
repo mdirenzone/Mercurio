@@ -1,0 +1,435 @@
+{
+  "name": "Bolla, tracciato V2 (bozza di prova)",
+  "recognition": [
+    {
+      "path": "/workflowCode",
+      "constant": "ASN01"
+    }
+  ],
+  "rows": [
+    {
+      "list": "/item/skuDetails"
+    }
+  ],
+  "fields": [
+    {
+      "name": "BAU_BOLBOLLAMITTENTE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/sourceResourceKey"
+        }
+      ],
+      "required": true,
+      "maxLength": 25
+    },
+    {
+      "name": "BAU_MATPEZZAFORNITORE",
+      "maxLength": 10
+    },
+    {
+      "name": "BAU_MATPEZZACLIENTE",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/skuCode"
+        }
+      ],
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "name": "BAU_ARTICOLOFORNITORE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/product/style",
+          "lookups": [
+            {
+              "list": "/item/skuCatalog",
+              "where": [
+                {
+                  "path": "/skuCode",
+                  "other": {
+                    "level": 1,
+                    "path": "/skuCode"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "maxLength": 15
+    },
+    {
+      "name": "BAU_COLOREFORNITORE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/product/color",
+          "lookups": [
+            {
+              "list": "/item/skuCatalog",
+              "where": [
+                {
+                  "path": "/skuCode",
+                  "other": {
+                    "level": 1,
+                    "path": "/skuCode"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "maxLength": 9
+    },
+    {
+      "name": "NOTE",
+      "maxLength": 9
+    },
+    {
+      "name": "BAU_ARTICOLOCLIENTE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/product/style",
+          "lookups": [
+            {
+              "list": "/item/skuCatalog",
+              "where": [
+                {
+                  "path": "/skuCode",
+                  "other": {
+                    "level": 1,
+                    "path": "/skuCode"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "maxLength": 15
+    },
+    {
+      "name": "BAU_COLORECLIENTE",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/product/color",
+          "lookups": [
+            {
+              "list": "/item/skuCatalog",
+              "where": [
+                {
+                  "path": "/skuCode",
+                  "other": {
+                    "level": 1,
+                    "path": "/skuCode"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "maxLength": 9
+    },
+    {
+      "name": "BAU_MATBAGNO",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/productStockAddon/batchNumber",
+          "lookups": [
+            {
+              "list": "/item/skuCatalog",
+              "where": [
+                {
+                  "path": "/skuCode",
+                  "other": {
+                    "level": 1,
+                    "path": "/skuCode"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 0,
+          "path": "/product/productStockAddon/batchNumber",
+          "lookups": [
+            {
+              "list": "/item/skuCatalog",
+              "where": [
+                {
+                  "path": "/skuCode",
+                  "other": {
+                    "level": 1,
+                    "path": "/skuCode"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "name": "BAU_MATLUNGHEZZADIC",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/quantity"
+        }
+      ],
+      "type": "number",
+      "required": true,
+      "decimals": 2
+    },
+    {
+      "name": "BAU_MATBONIFICOCONCESSO",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/numberValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "bonificoConcesso"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number",
+      "decimals": 2
+    },
+    {
+      "name": "BAU_PESOGMLDIC",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/numberValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "pesoLineare"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number",
+      "default": "0"
+    },
+    {
+      "name": "BAU_MATPESODIC",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/numberValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "pesoPezzaDichiarato"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number",
+      "decimals": 2
+    },
+    {
+      "name": "BAU_PESOG2LDIC",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/numberValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "pesoGM2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number",
+      "default": "0"
+    },
+    {
+      "name": "BAU_MATALTEZZADIC",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/numberValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "altezzaDichiarata"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number"
+    },
+    {
+      "name": "BAU_BOLDATA",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/documentDate",
+          "lookups": [
+            {
+              "list": "/item/referenceDocuments",
+              "where": [
+                {
+                  "path": "/documentType",
+                  "constant": "git_reference"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "date",
+      "required": true,
+      "inputDateFormats": [
+        "yyyy-MM-dd"
+      ]
+    },
+    {
+      "name": "BAU_MATSTAGIONE",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/stringValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "purchaseOrderSeason"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "maxLength": 10
+    },
+    {
+      "name": "BAU_MATORDINE",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/stringValue",
+          "lookups": [
+            {
+              "list": "/skuAdditionalAttribute",
+              "where": [
+                {
+                  "path": "/attributeCode",
+                  "constant": "purchaseOrder"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "maxLength": 20
+    },
+    {
+      "name": "BAU_MATTESTO1",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/destinationStorageLocation/plantCode",
+          "lookups": [
+            {
+              "list": "/item/putawayRules",
+              "where": [
+                {
+                  "path": "/receivingClassification",
+                  "other": {
+                    "level": 1,
+                    "path": "/defaultClassification"
+                  },
+                  "ignoreCase": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BAU_MATTESTO2",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/destinationStorageLocation/locationCode",
+          "lookups": [
+            {
+              "list": "/item/putawayRules",
+              "where": [
+                {
+                  "path": "/receivingClassification",
+                  "other": {
+                    "level": 1,
+                    "path": "/defaultClassification"
+                  },
+                  "ignoreCase": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "csv": {
+    "separator": ";",
+    "dateFormat": "ddMMyyyy"
+  },
+  "key": {
+    "level": 0,
+    "path": "/sourceResourceKey"
+  },
+  "fileName": "bolla_[key].csv"
+}

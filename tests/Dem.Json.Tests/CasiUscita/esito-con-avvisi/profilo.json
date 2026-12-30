@@ -1,0 +1,65 @@
+{
+  "name": "Esito con avvisi facoltativi",
+  "csv": {
+    "separator": ",",
+    "quoting": "always",
+    "decimalSeparator": ".",
+    "trailingSeparator": true
+  },
+  "root": {
+    "kind": "object",
+    "properties": [
+      {
+        "name": "result",
+        "value": {
+          "kind": "object",
+          "properties": [
+            {
+              "name": "code",
+              "value": {
+                "kind": "value",
+                "column": "ESITO",
+                "valueMap": {
+                  "0": "OK",
+                  "1": "KO"
+                }
+              }
+            },
+            {
+              "name": "message",
+              "value": {
+                "kind": "value",
+                "column": "TESTO",
+                "empty": "empty"
+              }
+            },
+            {
+              "name": "amount",
+              "value": {
+                "kind": "value",
+                "column": "IMPORTO",
+                "type": "number",
+                "empty": "null"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "warnings",
+        "value": {
+          "kind": "repeat",
+          "groupBy": [
+            "AVVISO"
+          ],
+          "skipEmptyKey": true,
+          "empty": "empty",
+          "item": {
+            "kind": "value",
+            "column": "AVVISO"
+          }
+        }
+      }
+    ]
+  }
+}

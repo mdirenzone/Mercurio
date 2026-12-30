@@ -1,0 +1,140 @@
+{
+  "name": "Ordini, colli e articoli",
+  "csv": {
+    "separator": "\t",
+    "header": false,
+    "quoting": "whenNeeded",
+    "encoding": "windows1252",
+    "decimalSeparator": ".",
+    "dateFormat": "yyyyMMdd"
+  },
+  "columns": [
+    "ordine",
+    "cliente",
+    "data",
+    "collo",
+    "articolo",
+    "qta",
+    "fragile"
+  ],
+  "root": {
+    "kind": "repeat",
+    "groupBy": [
+      "ordine"
+    ],
+    "item": {
+      "kind": "object",
+      "properties": [
+        {
+          "name": "order/no",
+          "value": {
+            "kind": "value",
+            "column": "ordine"
+          }
+        },
+        {
+          "name": "customer",
+          "value": {
+            "kind": "value",
+            "column": "cliente",
+            "empty": "null"
+          }
+        },
+        {
+          "name": "ship.date",
+          "value": {
+            "kind": "value",
+            "column": "data",
+            "type": "date",
+            "outputDateFormat": "yyyy-MM-dd'T'00:00:00'Z'"
+          }
+        },
+        {
+          "name": "total",
+          "value": {
+            "kind": "value",
+            "sum": "qta",
+            "type": "number"
+          }
+        },
+        {
+          "name": "boxes",
+          "value": {
+            "kind": "repeat",
+            "groupBy": [
+              "collo"
+            ],
+            "item": {
+              "kind": "object",
+              "properties": [
+                {
+                  "name": "pos",
+                  "value": {
+                    "kind": "value",
+                    "counter": true,
+                    "type": "number"
+                  }
+                },
+                {
+                  "name": "id",
+                  "value": {
+                    "kind": "value",
+                    "column": "collo"
+                  }
+                },
+                {
+                  "name": "total",
+                  "value": {
+                    "kind": "value",
+                    "sum": "qta",
+                    "type": "number"
+                  }
+                },
+                {
+                  "name": "items",
+                  "value": {
+                    "kind": "repeat",
+                    "groupBy": [],
+                    "item": {
+                      "kind": "object",
+                      "properties": [
+                        {
+                          "name": "sku",
+                          "value": {
+                            "kind": "value",
+                            "column": "articolo"
+                          }
+                        },
+                        {
+                          "name": "qty",
+                          "value": {
+                            "kind": "value",
+                            "column": "qta",
+                            "type": "number"
+                          }
+                        },
+                        {
+                          "name": "fragile",
+                          "value": {
+                            "kind": "value",
+                            "column": "fragile",
+                            "type": "boolean",
+                            "valueMap": {
+                              "0": "false",
+                              "1": "true"
+                            },
+                            "empty": "omit"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

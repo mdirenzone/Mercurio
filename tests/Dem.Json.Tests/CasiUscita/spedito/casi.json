@@ -1,0 +1,12 @@
+{
+  "contract": {
+    "file": "JSON Mercurio - File di esempio/Swagger/Flowtique_StockmoverAPI_Codetex_V1.json",
+    "schema": "/components/schemas/CreateResourceRequestInternalMovements"
+  },
+  "documents": [
+    {
+      "csv": "ddt.csv",
+      "expected": "JSON Mercurio - File di esempio/Conformi allo swagger/Spedito.json"
+    }
+  ]
+}

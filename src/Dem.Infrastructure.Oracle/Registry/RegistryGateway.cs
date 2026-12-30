@@ -183,6 +183,21 @@ internal sealed class RegistryGateway(
             return "Esiste già un contatore per questo stabilimento, attore e tipo documento.";
         }
 
+        if (message.Contains("UX_MRC_JSONPROFILI_NAME", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Esiste già un profilo JSON con questo nome.";
+        }
+
+        if (message.Contains("MRC_JSONVERSIONI", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Un altro utente ha modificato il profilo nel frattempo. Riaprilo e ripeti la modifica.";
+        }
+
+        if (message.Contains("UX_MRC_JSONCONTRATTI_DOC", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Questo contratto è già presente.";
+        }
+
         return "Il codice è già presente. Non è possibile salvare due record con lo stesso codice.";
     }
 
@@ -241,6 +256,16 @@ internal sealed class RegistryGateway(
         if (message.Contains("FK_MRC_CONTATORI_TIPIDOCUMENTO", StringComparison.OrdinalIgnoreCase))
         {
             return "Il contatore fa riferimento a un tipo documento che non esiste.";
+        }
+
+        if (message.Contains("FK_MRC_JSONPROFILI_SCHEMI", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Il profilo fa riferimento a uno schema che non esiste.";
+        }
+
+        if (message.Contains("FK_MRC_JSONVERSIONI_CONTRATTI", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Il profilo fa riferimento a un contratto che non esiste.";
         }
 
         return "Il collegamento punta a un dato che non esiste più.";

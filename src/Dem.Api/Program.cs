@@ -121,6 +121,7 @@ app.MapCatalogEndpoints();
 app.MapLogEndpoints();
 app.MapOptionsEndpoints();
 app.MapMonitoringEndpoints();
+app.MapJsonProfileEndpoints();
 
 app.Run();
 

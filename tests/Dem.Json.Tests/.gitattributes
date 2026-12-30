@@ -1,0 +1,3 @@
+# Documenti di prova: i fine riga fanno parte del dato e Git non deve convertirli.
+Casi/** -text
+CasiUscita/** -text

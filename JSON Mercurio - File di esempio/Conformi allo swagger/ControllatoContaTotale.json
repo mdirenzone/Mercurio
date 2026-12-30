@@ -39,7 +39,7 @@
                      },
                      {
                         "attributeCode": "giudizio",
-                        "stringValue": "Z"
+                        "stringValue": "R"
                      },
                      {
                         "attributeCode": "restringimentoTrama",
@@ -47,7 +47,7 @@
                      },
                      {
                         "attributeCode": "accorciamentoOrdito",
-                        "numberValue": 5
+                        "numberValue": -1.5
                      },
                      {
                         "attributeCode": "bonificoRiscontrato",

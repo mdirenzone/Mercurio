@@ -1,0 +1,168 @@
+{
+  "name": "Spedito (bozza di prova)",
+  "csv": {
+    "separator": ";",
+    "dateFormat": "dd/MM/yyyy"
+  },
+  "root": {
+    "kind": "object",
+    "properties": [
+      {
+        "name": "companyCode",
+        "value": {
+          "kind": "value",
+          "constant": "01"
+        }
+      },
+      {
+        "name": "priority",
+        "value": {
+          "kind": "value",
+          "constant": "3",
+          "type": "number"
+        }
+      },
+      {
+        "name": "workflowCode",
+        "value": {
+          "kind": "value",
+          "constant": "MOV01"
+        }
+      },
+      {
+        "name": "sourceResourceKey",
+        "value": {
+          "kind": "value",
+          "column": "CODICE_DDT"
+        }
+      },
+      {
+        "name": "item",
+        "value": {
+          "kind": "object",
+          "properties": [
+            {
+              "name": "plantCode",
+              "value": {
+                "kind": "value",
+                "column": "TESTO1"
+              }
+            },
+            {
+              "name": "movementDate",
+              "value": {
+                "kind": "value",
+                "column": "DATA_DDT",
+                "type": "date"
+              }
+            },
+            {
+              "name": "movementType",
+              "value": {
+                "kind": "value",
+                "constant": "transfer"
+              }
+            },
+            {
+              "name": "movementReason",
+              "value": {
+                "kind": "value",
+                "column": "DDT_CAUSALE",
+                "empty": "omit"
+              }
+            },
+            {
+              "name": "storageLocation",
+              "value": {
+                "kind": "object",
+                "properties": [
+                  {
+                    "name": "plantCode",
+                    "value": {
+                      "kind": "value",
+                      "column": "TESTO1_RIP"
+                    }
+                  },
+                  {
+                    "name": "locationCode",
+                    "value": {
+                      "kind": "value",
+                      "column": "TESTO2"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "destinationStorageLocation",
+              "value": {
+                "kind": "object",
+                "properties": [
+                  {
+                    "name": "plantCode",
+                    "value": {
+                      "kind": "value",
+                      "column": "MAGAZZINO_DEST"
+                    }
+                  },
+                  {
+                    "name": "locationCode",
+                    "value": {
+                      "kind": "value",
+                      "column": "UBICAZIONE_DEST"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "lines",
+              "value": {
+                "kind": "repeat",
+                "groupBy": [
+                  "IDCDX"
+                ],
+                "item": {
+                  "kind": "object",
+                  "properties": [
+                    {
+                      "name": "lineNumber",
+                      "value": {
+                        "kind": "value",
+                        "counter": true,
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "skuCode",
+                      "value": {
+                        "kind": "value",
+                        "column": "IDCDX"
+                      }
+                    },
+                    {
+                      "name": "quantityUom",
+                      "value": {
+                        "kind": "value",
+                        "constant": "MT"
+                      }
+                    },
+                    {
+                      "name": "quantity",
+                      "value": {
+                        "kind": "value",
+                        "column": "MT_RISC",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "keyColumn": "CODICE_DDT"
+}

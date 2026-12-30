@@ -1,0 +1,106 @@
+{
+  "name": "Ordini con righe e lotti",
+  "rows": [
+    {
+      "list": ""
+    },
+    {
+      "list": "/order_lines"
+    },
+    {
+      "list": "/lots",
+      "allowEmpty": true
+    }
+  ],
+  "fields": [
+    {
+      "name": "ORDINE",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/order_no"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "CLIENTE",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/customer/name"
+        }
+      ]
+    },
+    {
+      "name": "DATA",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/order_date"
+        }
+      ],
+      "type": "date",
+      "required": true,
+      "inputDateFormats": [
+        "dd/MM/yyyy"
+      ]
+    },
+    {
+      "name": "RIGA",
+      "sources": [
+        {
+          "level": 2,
+          "path": "/line"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "LOTTO",
+      "sources": [
+        {
+          "level": 3,
+          "path": "/lot"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "QTA",
+      "sources": [
+        {
+          "level": 3,
+          "path": "/qty"
+        }
+      ],
+      "type": "number",
+      "required": true,
+      "decimals": 3,
+      "inputDecimalSeparator": ",",
+      "inputThousandSeparator": "."
+    },
+    {
+      "name": "URGENTE",
+      "sources": [
+        {
+          "level": 2,
+          "path": "/urgent"
+        },
+        {
+          "level": 1,
+          "path": "/urgent"
+        }
+      ],
+      "valueMap": {
+        "true": "S",
+        "false": "N"
+      },
+      "default": "N"
+    }
+  ],
+  "csv": {
+    "separator": "|",
+    "dateFormat": "yyyyMMdd"
+  }
+}

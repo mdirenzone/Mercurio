@@ -1,0 +1,86 @@
+{
+  "name": "Caricato (bozza di prova)",
+  "csv": {
+    "separator": ";",
+    "dateFormat": "dd/MM/yyyy"
+  },
+  "root": {
+    "kind": "object",
+    "properties": [
+      {
+        "name": "companyCode",
+        "value": {
+          "kind": "value",
+          "constant": "01"
+        }
+      },
+      {
+        "name": "priority",
+        "value": {
+          "kind": "value",
+          "constant": "3",
+          "type": "number"
+        }
+      },
+      {
+        "name": "workflowCode",
+        "value": {
+          "kind": "value",
+          "constant": "REC01"
+        }
+      },
+      {
+        "name": "sourceResourceKey",
+        "value": {
+          "kind": "value",
+          "column": "BEM"
+        }
+      },
+      {
+        "name": "parentResourceId",
+        "value": {
+          "kind": "value",
+          "reference": {
+            "name": "resourceId",
+            "keys": [
+              "BOLLA_MITTENTE"
+            ]
+          }
+        }
+      },
+      {
+        "name": "item",
+        "value": {
+          "kind": "object",
+          "properties": [
+            {
+              "name": "arrived",
+              "value": {
+                "kind": "value",
+                "constant": "true",
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "completed",
+              "value": {
+                "kind": "value",
+                "constant": "false",
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "receivedOpenStockItems",
+              "value": {
+                "kind": "list",
+                "items": [],
+                "empty": "empty"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "keyColumn": "BEM"
+}

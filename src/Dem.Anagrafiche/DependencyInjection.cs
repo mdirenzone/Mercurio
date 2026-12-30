@@ -3,6 +3,7 @@ using Dem.Anagrafiche.Actors;
 using Dem.Anagrafiche.Catalog;
 using Dem.Anagrafiche.Companies;
 using Dem.Anagrafiche.DocumentTypes;
+using Dem.Anagrafiche.JsonProfiles;
 using Dem.Anagrafiche.Monitoring;
 using Dem.Anagrafiche.Plants;
 using Dem.Anagrafiche.Users;
@@ -26,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<ExcelTemplateService>();
         services.AddScoped<CounterService>();
         services.AddScoped<ConfigurationService>();
+        services.AddScoped<JsonProfileService>();
+        services.AddScoped<JsonContractService>();
         return services;
     }
 

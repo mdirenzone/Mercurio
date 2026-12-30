@@ -1,0 +1,90 @@
+{
+  "name": "DDT ricavato da XML",
+  "recognition": [
+    {
+      "path": "/DDT/@tipo",
+      "constant": "consegna",
+      "ignoreCase": true
+    }
+  ],
+  "rows": [
+    {
+      "list": "/DDT/Righe/Riga"
+    }
+  ],
+  "fields": [
+    {
+      "name": "NUMERO",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/DDT/@numero"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "DATA",
+      "sources": [
+        {
+          "level": 0,
+          "path": "/DDT/Data"
+        }
+      ],
+      "type": "date",
+      "required": true,
+      "inputDateFormats": [
+        "yyyy-MM-dd",
+        "yyyy-MM-ddTHH:mm:ssK"
+      ],
+      "outputDateFormat": "dd/MM/yyyy HH:mm"
+    },
+    {
+      "name": "ARTICOLO",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/Cod.Art~1Col/#text"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "COLLI",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/Colli"
+        }
+      ],
+      "type": "number",
+      "decimals": 0
+    },
+    {
+      "name": "PESO",
+      "sources": [
+        {
+          "level": 1,
+          "path": "/#text",
+          "lookups": [
+            {
+              "list": "/Misura",
+              "where": [
+                {
+                  "path": "/@nome",
+                  "constant": "peso"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "number"
+    }
+  ],
+  "csv": {
+    "separator": "\t",
+    "decimalSeparator": ".",
+    "encoding": "utf8Bom"
+  }
+}

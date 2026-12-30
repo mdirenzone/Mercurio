@@ -1,6 +1,6 @@
 # Analisi di fattibilità: integrazione del formato JSON
 
-Data: 23/12/2026, aggiornata il 24/12/2026 con lo swagger, la mail del cliente e il tracciato Excel completo, e il 29/12/2026 con i due database separati, la ripartizione interna delle attività e il nuovo ordine di sviluppo. Solo analisi: per l'integrazione JSON non è stato ancora scritto codice e il database non è stato interrogato.
+Data: 23/12/2026, aggiornata il 24/12/2026 con lo swagger, la mail del cliente e il tracciato Excel completo, il 29/12/2026 con i due database separati, la ripartizione interna delle attività e il nuovo ordine di sviluppo, e il 30/12/2026 con le risposte del responsabile alle domande aperte. Il database non è stato interrogato. Del codice esistono i blocchi da 1 a 4 del piano (sezione 8); tutto il resto è ancora analisi.
 
 Fonti: codice di questo repository, gli altri documenti in `docs/`, compresa la guida al monitoraggio del 28/12/2026, il tracciato Zamasport V2 (Excel completo, salvato il 24/12/2026), i sette file in `JSON Mercurio - File di esempio/`, lo swagger `Flowtique_StockmoverAPI_Codetex_V1.json` (versione 1.1.1) con i valori comunicati via mail, documentazione Microsoft e Oracle.
 
@@ -12,15 +12,26 @@ L'integrazione è fattibile. La soluzione consigliata ha tre parti:
 
 1. **Un profilo JSON collegato allo schema.** Dice da quale punto del JSON si legge ogni campo. L'operatore lo crea con una procedura guidata: carica un file di esempio, il programma propone gli abbinamenti, lui conferma guardando valori reali. Non vede mai la sintassi JSON.
 2. **Un convertitore**, cioè un nuovo servizio Windows separato dalla console. In entrata preleva i JSON dal cliente e produce il CSV che i servizi DEM sanno già elaborare. In uscita fa il percorso inverso. Il collegamento con il cliente è intercambiabile: API, SFTP o cartella di rete.
-3. **Nessuna modifica** ai servizi esistenti (`RX_GATEWAY`, `RX_CORE`, `TX_CORE`, `TX_SENDER`), alle tabelle che leggono e ai package Oracle in entrata per effetto del JSON. Le modifiche gestionali già previste, come lo spacchettamento delle bolle da fornitore, seguono un percorso proprio (sezione 3.6). In uscita un messaggio nuovo può richiedere un package che estragga i dati (sezione 4.1); per Zamasport quelli necessari risultano pronti, tranne la fatturazione.
+3. **Nessuna modifica** ai servizi esistenti (`RX_GATEWAY`, `RX_CORE`, `TX_CORE`, `TX_SENDER`), alle tabelle che leggono e ai package Oracle in entrata per effetto del JSON. Le modifiche gestionali già previste, come lo spacchettamento delle bolle da fornitore, seguono un percorso proprio (sezione 3.6). Un'eccezione è possibile: il package della bolla va esteso se si decide che il numero di riga lo conserva Oracle (sezione 9.2, punto 18). In uscita un messaggio nuovo può richiedere un package che estragga i dati (sezione 4.1); per Zamasport quelli necessari risultano fatti, tranne la fatturazione, ma vanno verificati sui punti della sezione 3.5.
 
-Il motivo principale è che chi elabora davvero i file è `RX_CORE`, il cui sorgente non è in questo repository. Aggiungere "JSON" solo in Schemi e Flussi permetterebbe di configurarlo, ma nessuno lo elaborerebbe.
+**Principio confermato il 30/12/2026: Mercurio non contiene logiche del cliente.** I compiti sono divisi così:
+
+| Chi | Cosa fa |
+|---|---|
+| Mercurio e convertitore | Trasformano i dati secondo il profilo, controllano la conformità e mostrano gli errori |
+| Procedure Oracle | Forniscono i valori già pronti: chiave del documento, causale, contenuto delle conte, resi |
+| Backoffice (Ilaria) | Fa in modo che i dati tornino tra il database Codetex e il JSON del cliente, usando schemi e profili |
+| Gestione esterna | Correzioni e annullamenti di documenti già scambiati: fuori da Mercurio |
+
+Quali campi sono obbligatori lo decide lo schema; se un JSON è conforme lo decide lo swagger.
+
+Il motivo principale per tenere il convertitore separato è che chi elabora davvero i file è `RX_CORE`, il cui sorgente non è in questo repository. Aggiungere "JSON" solo in Schemi e Flussi permetterebbe di configurarlo, ma nessuno lo elaborerebbe.
 
 **Correzione del 29/12/2026: i cataloghi sono due.** La versione precedente dava per scontato che Mercurio, console online e servizi DEM usassero lo stesso catalogo. La guida al monitoraggio riporta invece come verificato che la console online usa SQL Server e Mercurio usa Oracle. La soluzione resta valida, ma il flusso CSV va configurato anche nella console online e il profilo deve contenere il formato esatto del CSV (sezione 6.3).
 
 **Cosa cambia con lo swagger.** Zamasport non usa una cartella condivisa: è Codetex a chiamare le API di Flowtique, sia per prelevare le bolle sia per inviare conte, spedizioni e fatture. Profilo e convertitore restano validi; cambia il modo in cui il convertitore scambia i file (sezioni 6.1 e 6.2).
 
-**Cosa aggiunge il tracciato completo.** La prima analisi disponeva solo del foglio della bolla. L'Excel contiene anche Caricato, Controllato, Spedito e Fatturato, con le colonne Codetex già abbinate ai campi JSON. Conferma l'impianto, ma evidenzia alcune correzioni da fare prima di inviare le conte: le principali sono la chiave del documento e il numero di riga (sezione 3.5).
+**Cosa aggiunge il tracciato completo.** La prima analisi disponeva solo del foglio della bolla. L'Excel contiene anche Caricato, Controllato, Spedito e Fatturato, con le colonne Codetex già abbinate ai campi JSON. Conferma l'impianto, ma nelle conte due dati non corrispondono a ciò che serve: la chiave del documento e il numero di riga. Li devono fornire le procedure Oracle (sezione 3.5).
 
 **Swagger, mail e tracciato non sono ancora sufficienti** per completare l'integrazione con Zamasport: mancano dati della bolla, regole di conferma e accessi (sezioni 3.3, 3.4, 3.5 e 9).
 
@@ -28,7 +39,7 @@ Il motivo principale è che chi elabora davvero i file è `RX_CORE`, il cui sorg
 
 | Punto | Perché blocca |
 |---|---|
-| I dati della bolla assenti dallo swagger, con una bolla reale aggiornata | 7 campi del tracciato, tra cui l'ordine obbligatorio, non hanno più una sorgente; manca anche la riga ordine (sezione 3.3) |
+| I dati della bolla assenti dallo swagger, con una bolla reale aggiornata | 7 campi del tracciato, tra cui l'ordine obbligatorio, non hanno più una sorgente (sezione 3.3) |
 | Conferma di presa in carico, indirizzo del server e credenziali | Senza, non si possono prelevare le bolle in modo sicuro né provare il collegamento |
 | Le prove sui servizi DEM della sezione 4.1 | Confermano come `RX_CORE` legge i file e `TX_CORE` li scrive |
 | Il flusso CSV presente e attivo nella console online | I servizi DEM non vedono ciò che è configurato solo in Mercurio (sezione 6.3) |
@@ -66,23 +77,25 @@ Ho provato la mappatura con uno script temporaneo, fuori dal progetto, applicand
 | File provato | Campi risolti |
 |---|---|
 | Payload contenuto nel tracciato CSV | **18 su 21** |
-| `ImportazioneBolla.json` | **1 su 21** |
+| `ImportazioneBolla.json`, versione precedente al 24/12/2026 | **1 su 21** |
 
-I 3 campi non risolti del primo caso (`PEZZA FORNITORE`, `NOTE`, `Riga_Ordine`) non hanno una sorgente JSON nel tracciato.
+La versione attuale di `ImportazioneBolla.json` è stata corretta e ha la stessa struttura del tracciato.
+
+I 3 campi non risolti del primo caso (`PEZZA FORNITORE`, `NOTE`, `Riga_Ordine`) non hanno una sorgente JSON nel tracciato. Nessuno dei tre è più un problema: la pezza fornitore vuota la gestisce la procedura Oracle, `NOTE` è facoltativo e la riga ordine è unita all'ordine.
 
 ### 3.1 Problemi da chiarire con Zamasport
 
-La colonna "Situazione al 24/12/2026" tiene conto di swagger, mail e tracciato completo.
+La colonna "Situazione al 30/12/2026" tiene conto di swagger, mail, tracciato completo e risposte del responsabile.
 
-| # | Problema | Effetto | Situazione al 24/12/2026 |
+| # | Problema | Effetto | Situazione al 30/12/2026 |
 |---|---|---|---|
-| 1 | In `ImportazioneBolla.json` i blocchi `referenceDocuments`, `putawayRules`, `skuDetails` e `skuCatalog` sono dentro `item > sender`. Nel tracciato sono dentro `item` | Uno schema costruito su quel file non leggerebbe i file reali | **Risolto:** lo swagger li prevede dentro `item`, come il tracciato. L'esempio è errato |
-| 2 | `Riga_Ordine` è obbligatorio ma non ha sorgente JSON | Bolla incompleta: serve il campo, oppure un valore predefinito concordato | **Aperto:** assente anche nello swagger. Nel tracciato non ha nemmeno un campo Codetex abbinato |
-| 3 | `PEZZA CLIENTE` prevede 10 caratteri, l'esempio `X000000000001` ne ha 13 | Troncamento o scarto | **Aperto:** anche l'esempio di `skuCode` nello swagger ha 13 caratteri e non c'è un limite. Nel tracciato la lunghezza è ancora 10: il campo va allargato |
-| 4 | `PEZZA FORNITORE`: "se nullo = pezza cliente" | Serve una regola di riserva | **Aperto:** nessun campo dedicato. Il tracciato si contraddice: il nome del campo dice "= pezza cliente", la nota dice "verrà inserito un progressivo". Va scelta una sola regola |
-| 5 | Articolo e colore, fornitore e cliente, puntano allo stesso dato (`style`, `color`) | Tecnicamente possibile; da confermare che sia voluto | **Aperto** |
-| 6 | Le note `0,01` e `INT` sui campi numerici non dicono se indicano i decimali o un divisore | Rischio di quantità sbagliate di 100 volte | **Aperto:** lo swagger indica solo "number" |
-| 7 | `Plant` e `Location` non hanno posizione né lunghezza | Da completare nel tracciato | **Aperto** (interno). I campi Codetex sono `BAU_MATTESTO1` e `BAU_MATTESTO2`. I codici `WHSCDX` e `MGCDXCDXCHK` della mail non riguardano la bolla: il tracciato li usa nello Spedito (sezione 3.4) |
+| 1 | Nella prima versione di `ImportazioneBolla.json` i blocchi `referenceDocuments`, `putawayRules`, `skuDetails` e `skuCatalog` erano dentro `item > sender`. Nel tracciato sono dentro `item` | Uno schema costruito su quel file non avrebbe letto i file reali | **Risolto:** lo swagger li prevede dentro `item`, come il tracciato. L'esempio è stato corretto il 24/12/2026 |
+| 2 | `Riga_Ordine` è obbligatorio ma non ha sorgente JSON | Bolla incompleta | **Chiuso:** la riga è unita all'ordine in `BAU_MATORDINE`, non è un campo a sé. Resta da capire se il valore del cliente arriva già unito (sezione 9.2, punto 19) |
+| 3 | `PEZZA CLIENTE` prevede 10 caratteri, l'esempio `X000000000001` ne ha 13 | Con il limite attuale la bolla viene scartata | **Aperto:** anche l'esempio di `skuCode` nello swagger ha 13 caratteri e non c'è un limite. Nel tracciato la lunghezza è ancora 10 (sezione 9.2, punto 2) |
+| 4 | `PEZZA FORNITORE`: "se nullo = pezza cliente" | Serve una regola di riserva | **Chiuso:** se arriva vuota, la procedura Oracle usa la pezza cliente. Il profilo lascia il campo vuoto |
+| 5 | Articolo e colore, fornitore e cliente, puntano allo stesso dato (`style`, `color`) | Nessuno: è tecnicamente possibile | **Chiuso:** lo decide lo schema, non serve una conferma del cliente |
+| 6 | Le note `0,01` e `INT` sui campi numerici non dicono se indicano i decimali o un divisore | Rischio di quantità sbagliate di 100 volte | **Aperto:** lo swagger indica solo "number" e la domanda sui formati non ha ancora avuto risposta (domanda 6) |
+| 7 | `Plant` e `Location` non hanno posizione né lunghezza | Da completare nel tracciato | **Aperto** (interno). I campi Codetex sono `BAU_MATTESTO1` e `BAU_MATTESTO2`. I codici `WHSCDX` e `MGCDXCDXCHK` della mail non riguardano la bolla, ma lo Spedito (sezione 3.4) |
 | 8 | Nelle fatture la chiave è `businessPartnetCode` (refuso) | Se è così anche nei file reali va scritta uguale | **Risolto:** la chiave corretta è `businessPartnerCode` |
 
 ### 3.2 Le strutture che il motore deve saper leggere
@@ -106,9 +119,9 @@ La prova ha riconosciuto da sola elenchi, attributi codice/valore e collegamento
 
 | File | Esito | Differenze |
 |---|---|---|
-| `ImportazioneBolla` | Non conforme | Blocchi nel punto sbagliato, attributi di riga non previsti, codici in maiuscolo (`FIRST_QUALITY` invece di `first_quality`), `productStockAddon` spostato fuori da `product` |
+| `ImportazioneBolla` | Non conforme | Manca `resourceId`, obbligatorio; attributi di riga non previsti; codici in maiuscolo (`FIRST_QUALITY` invece di `first_quality`); `productStockAddon` dentro `product` invece che accanto |
 | `Caricato` | Non conforme | Manca `receivedOpenStockItems`, obbligatorio. Un elenco vuoto è formalmente valido |
-| `ControllatoContaParziale`, `ControllatoContaTotale` | **Conformi** | Da confermare i codici degli attributi (nuance, distinta, giudizio…), che lo swagger non elenca |
+| `ControllatoContaParziale`, `ControllatoContaTotale` | **Conformi** | Lo swagger non elenca i codici degli attributi (nuance, distinta, giudizio…), quindi non può controllarli |
 | `Spedito` | Non conforme | `movementType` non ammesso, manca `quantityUom` sulle righe |
 | `FatturatoDistinta`, `FatturatoDocItem` | Non conformi | Refuso su `businessPartnerCode`; regole e driver con valori non ammessi (`DOC`, `DISTINTA`) |
 
@@ -127,10 +140,10 @@ Lo swagger non vieta campi aggiuntivi: è possibile che gli attributi arrivino c
 
 Altri punti rilevati:
 
-- **Quasi tutti i campi della bolla sono facoltativi**, compresi `skuCode` e `quantity`. Il controllo degli obbligatori resta quindi a carico del profilo.
+- **Quasi tutti i campi della bolla sono facoltativi**, compresi `skuCode` e `quantity`. Lo swagger quindi non garantisce una bolla completa: i campi obbligatori li decide lo schema, e il profilo li eredita da lì.
 - **Lo stato da filtrare è incerto:** `READY_FOR_CONSUMER` nell'esempio, `READY_TO_RECEIVE` nello swagger.
 - **`resourceId`** deve essere solo numerico secondo la regola formale, ma gli esempi riportano `r_123`.
-- **Non esistono chiamate** per confermare una bolla prelevata, né per modificare o annullare un documento inviato.
+- **Non esistono chiamate** per confermare una bolla prelevata, né per modificare o annullare un documento inviato. La conferma è stata chiesta al cliente; correzioni e annullamenti si gestiscono fuori sistema.
 - **La risposta del login non è descritta:** nome del token, durata e rinnovo sono ignoti.
 
 ### 3.4 Valori comunicati via mail
@@ -139,11 +152,11 @@ Altri punti rilevati:
 |---|---|---|
 | `companyCode` | `01` | Utilizzabile. È un testo: lo zero iniziale va mantenuto |
 | `workflowCode` | `ASN01` bolla, `REC01` caricato/controllato, `MOV01` spedito, `INV01` fatturato | Utilizzabili. Per le fatture `INV01` sostituisce `INV001` degli esempi |
-| `priority` | `10` | **Non valido:** lo swagger ammette da 1 a 4. Il campo è facoltativo. Il tracciato riporta ancora 10 in tutti i messaggi, come valore fittizio |
-| `movementType` | `transfer` | Utilizzabile. Per la destinazione vedi la riga successiva |
-| `plantCode`, `locationCode` | `WHSCDX`, `MGCDXCDXCHK` | **Da confermare:** la mail non dice se sono origine o destinazione. Il tracciato li usa come **destinazione** dello Spedito e prende l'origine da plant e location della bolla. I nomi fanno però pensare a un magazzino Codetex |
+| `priority` | `10` | **Non valido:** lo swagger ammette da 1 a 4. Il campo è facoltativo. Il tracciato riporta ancora 10 in tutti i messaggi, come valore fittizio. Domanda inviata al cliente |
+| `movementType` | `transfer` | Utilizzabile. Se per i resi cambia, il valore deve arrivare dalla procedura (sezione 3.5, punto 11) |
+| `plantCode`, `locationCode` | `WHSCDX`, `MGCDXCDXCHK` | **Chiuso:** il valore arriva dalla vista Oracle, quindi si legge da una colonna del CSV e non si fissa nel profilo. Nel tracciato è la **destinazione** dello Spedito, mentre l'origine è plant e location della bolla. Mercurio controlla solo che il campo sia conforme allo swagger |
 | `invoiceType`, `invoiceReason` | `service_invoice` | Utilizzabili |
-| `assignmentRule` | `doc_item`, `doc` | Validi. Manca quando usare l'uno o l'altro; il tracciato segnala da definire anche le fatture in economia |
+| `assignmentRule` | `doc_item`, `doc` | Validi. Quando usare l'uno o l'altro, e come trattare le fatture in economia, si definisce nella call dedicata alle fatture |
 | `driverCode` | `doc`, `item` | Validi. Per il tracciato `doc` è il codice distinta e `item` l'IDCDX, cioè il codice pezza Codetex |
 | `businessPartnerCode` | `10000933` | Utilizzabile |
 
@@ -155,39 +168,42 @@ Il `baseUrl` è atteso a inizio gennaio 2027. Il cliente aspetta da Codetex l'**
 
 | Messaggio | Cartella e file | Package | Stato |
 |---|---|---|---|
-| Bolla | `import_bolla`, `bolla_*.csv` | `ZAMASPORT.LOADER_BOLLA_2027` | Schema, flusso e package fatti. Prevista una modifica per le bolle da fornitore (sezione 3.6) |
+| Bolla | `import_bolla`, `bolla_*.csv` | `ZAMASPORT.LOADER_BOLLA_2027` | Schema, flusso e package fatti. L'Excel prevede una modifica per le bolle da fornitore, che non riguarda Mercurio (sezione 3.6) |
 | Caricato | `caricato`, `bem_[key].csv` | `ZAMASPORT.SP_TX_CARICATO_2027` | Schema e package fatti; nel flusso va sostituito lo schema |
 | Controllato | `controllato`, `distinta_[key].csv` | `ZAMASPORT.SP_TX_CONTROLLATO_2027` | Come sopra |
 | Spedito | `spedito`, `ddt_[key].csv` | `ZAMASPORT.SP_TX_SPEDITO_2027` | Come sopra |
-| Fatturato | `fatturato`, `fattura_[key].csv` | `ZAMASPORT.SP_TX_FATTURATO` | Schema e flusso fatti; package in corso (Walter), in attesa di una vista |
+| Fatturato | `fatturato`, `fattura_[key].csv` | `ZAMASPORT.SP_TX_FATTURATO` | Schema e flusso fatti; package in corso (Walter), in attesa di una vista. Tracciato nuovo per Codetex: call dedicata da fissare |
 
 Le cartelle sono in `\\172.22.1.1\Easycheck\Package\Personalizzazioni\Zamasport\`. Sono già cartelle interne con un CSV per documento: è lo schema previsto per il convertitore. L'Excel non dice in quale console siano stati creati schemi e flussi: va verificato che siano in quella online.
 
-**Esempi JSON.** I sette file della cartella sono ora identici a quelli dell'Excel. Il 24/12/2026 ne sono stati corretti due: `ImportazioneBolla` (blocchi riportati dentro `item`, aggiunti nome della provincia, CAP e nazione) e `FatturatoDocItem` (aggiunto `referenceDocuments`). I risultati su `ImportazioneBolla` riportati nelle sezioni 3, 3.1 e 3.3 si riferiscono alla versione precedente. Gli esempi restano comunque anteriori allo swagger: i valori aggiornati sono nelle colonne dell'Excel, non nei JSON. Per lo sviluppo Codetex ha preparato una versione conforme, in `JSON Mercurio - File di esempio/Conformi allo swagger/`: il file `LEGGIMI.md` elenca i valori provvisori.
+**Esempi JSON.** I sette file della cartella sono ora identici a quelli dell'Excel. Il 24/12/2026 ne sono stati corretti due: `ImportazioneBolla` (blocchi riportati dentro `item`, aggiunti nome della provincia, CAP e nazione) e `FatturatoDocItem` (aggiunto `referenceDocuments`). Il risultato "1 su 21" della sezione 3 si riferisce alla versione precedente di `ImportazioneBolla`; il confronto con lo swagger della sezione 3.3 a quella attuale. Gli esempi restano comunque anteriori allo swagger: i valori aggiornati sono nelle colonne dell'Excel, non nei JSON. Per lo sviluppo Codetex ha preparato una versione conforme, in `JSON Mercurio - File di esempio/Conformi allo swagger/`: il file `LEGGIMI.md` elenca i valori provvisori.
 
-**Punti da correggere o chiarire nei messaggi in uscita:**
+**Punti rilevati nei messaggi in uscita.** La colonna "Situazione" riporta le risposte del 30/12/2026:
 
-| # | Cosa dice il tracciato | Problema | Come procedere |
+| # | Cosa dice il tracciato | Problema | Situazione |
 |---|---|---|---|
-| 1 | `sourceResourceKey` è il BEM sia nel Caricato sia nel Controllato | Lo swagger la vuole univoca tra i documenti dello stesso tipo, e i due messaggi lo sono. Se il BEM è lo stesso, la conta viene rifiutata con 409 | Una chiave per documento, come negli esempi (`CONTA000`, `CONTA001`, `CONTA002`). Per le conte si può valutare BEM più codice distinta |
-| 2 | `inboundShipmentLineNumber` è un progressivo (`ROWNUM`) | Dal nome e dagli esempi è la riga della bolla originale. Un progressivo può indicare la riga sbagliata, soprattutto in una conta parziale | Usare il numero di riga salvato dal convertitore all'importazione |
-| 3 | `parentResourceId` è il numero della bolla mittente | Lo swagger parla di identificativo della risorsa (`r_100`) | Chiedere al cliente. Il convertitore conserva entrambi |
+| 1 | `sourceResourceKey` è il BEM sia nel Caricato sia nel Controllato | Lo swagger la vuole univoca tra i documenti dello stesso tipo, e i due messaggi lo sono. Con la stessa chiave la conta viene rifiutata con 409 | **Deciso:** ogni documento, comprese le singole conte, ha la propria chiave. La fornisce la procedura Oracle; il convertitore controlla solo che ci sia e che non sia già stata usata |
+| 2 | `inboundShipmentLineNumber` è un progressivo (`ROWNUM`) | Deve essere la riga della bolla originale. Un progressivo può indicare la riga sbagliata, soprattutto in una conta parziale | **Deciso** che lo fornisce la procedura. **Da chiarire come:** il tracciato della bolla non ha un campo per `lineNumber`, quindi oggi la procedura non può conoscerlo (sezione 9.2, punto 18) |
+| 3 | `parentResourceId` è il numero della bolla mittente | Lo swagger parla di identificativo della risorsa (`r_100`) | Domanda inviata al cliente |
 | 4 | `receivedQuantity` è la somma delle pezze, da calcolare nel JSON | Il convertitore deve saper sommare | Prevedere la somma nel profilo (sezione 6.2) |
-| 5 | Attributi della conta tutti come testo (`stringValue`) | Negli esempi altezza, restringimento, accorciamento e bonifico sono numeri (`numberValue`) | Chiedere al cliente il tipo di ciascun attributo |
-| 6 | Attributi `bonificoConcesso` e `cimossa` | Assenti negli esempi; l'elenco nel tracciato è ancora aperto | Chiedere al cliente l'elenco definitivo |
+| 5 | Attributi della conta tutti come testo (`stringValue`) | Negli esempi altezza, restringimento, accorciamento e bonifico riscontrato sono numeri (`numberValue`) | **Deciso:** valgono i tipi degli esempi JSON |
+| 6 | Attributi `bonificoConcesso` e `cimossa` | Assenti negli esempi | Domanda inviata al cliente |
 | 7 | Spedito senza `quantityUom` | Obbligatorio per lo swagger su ogni riga | Aggiungere la colonna o un valore fisso |
-| 8 | Fatturato con `notes` di testata e di riga | Non previste dallo swagger | Non inviarle, salvo diversa indicazione |
+| 8 | Fatturato con `notes` di testata e di riga | Non previste dallo swagger | Da trattare nella call sulle fatture. Finché lo swagger non le prevede, non si inviano |
+| 9 | Giudizio | L'esempio riporta `Z`, il vecchio tracciato `T`, `S`, `R` | **Deciso:** è il primo carattere del giudizio Codetex, quindi `T`, `S` o `R`. Deve arrivare già così dalla procedura: il motore non taglia i testi |
+| 10 | Restringimento e accorciamento | Non era chiaro se potessero essere negativi | **Deciso:** sì. Il motore accetta già numeri negativi |
+| 11 | Resi | Potrebbero cambiare `movementType` o destinazione | **Deciso:** li gestisce la procedura, come la causale (`DDT_CAUSALE`). Se `movementType` cambia, serve una colonna nel CSV dello spedito (sezione 9.2, punto 20) |
 
 ### 3.6 Attività interne in corso
 
-Dalla mail interna di fine dicembre 2026. Sono attività separate dal convertitore, ma alcune ne cambiano i dati.
+Dalla mail interna di fine dicembre 2026, aggiornata con le risposte del 30/12/2026. Sono attività separate dal convertitore.
 
 | Attività | A carico di | Effetto sull'integrazione JSON |
 |---|---|---|
 | Listino delle voci di fatturazione | Walter, Giancarlo | Da qui si ricava l'elenco dei servizi atteso dal cliente (`serviceCode`) |
-| Tracciato, package e procedure del fatturato | Walter | Servono le risposte alle domande 18 e 19 |
-| Spacchettamento delle matricole solo sui DDT da fornitore | Walter, fattibilità da confermare | Resta nel caricamento bolle, non nel convertitore. Serve sapere come riconoscere queste bolle (domanda 29) |
-| Pezza cliente fittizia, riportata su tutte le matricole spacchettate | Walter | Va chiarito chi la genera: se la crea Codetex, il cliente non la conosce e potrebbe non abbinare le conte (domanda 30) |
+| Tracciato, package e procedure del fatturato | Walter | I profili delle fatture si definiscono dopo la call dedicata (domande 18 e 19) |
+| Spacchettamento delle matricole solo sui DDT da fornitore | Backoffice, al caricamento delle bolle | Nessuno. Mercurio non deve riconoscere queste bolle: il fornitore lo inserisce il backoffice nel cast del carico e non fa parte dei tracciati |
+| Pezza cliente fittizia, riportata su tutte le matricole spacchettate | Backoffice e procedure | Nessuno. `skuCode` va sempre in `BAU_MATPEZZACLIENTE`, reale o fittizio che sia. Nella conta la stessa pezza cliente raccoglie tutti gli IDCDX: il motore lo gestisce già |
 | Interfacce JSON | Mattia | Questo documento |
 
 ---
@@ -278,7 +294,9 @@ Nel campo Formato compare **JSON**. Scegliendolo, separatore e posizioni sparisc
 | BAU_BOLBOLLAMITTENTE | S01-M01-2026-01-1 | Testata › sourceResourceKey | Confermato |
 | BAU_MATLUNGHEZZADIC | 30 | Articolo › quantity | Da confermare |
 | BAU_PESOGMLDIC | 5 | Articolo › attributo "pesoLineare" | Da confermare |
-| Riga ordine | — | *scegli dal file, oppure valore fisso* | **Obbligatorio, manca** |
+| BAU_MATORDINE | — | *scegli dal file, oppure valore fisso* | **Obbligatorio, manca** |
+
+Obbligatorietà, lunghezza e decimali arrivano dallo schema scelto al passo 2: l'operatore non li imposta una seconda volta. Oggi il profilo ha una propria indicazione, separata da quella dello schema: la procedura guidata dovrà tenerle allineate.
 
 Per cambiare un abbinamento si cerca **per valore** ("il numero bolla sul documento è S01-M01…") o per nome. Per ogni campo si può impostare un valore fisso o predefinito, un secondo campo di riserva e il formato di data e numero.
 
@@ -302,14 +320,20 @@ Un suggeritore basato su intelligenza artificiale può essere aggiunto in seguit
 La schermata cambia poco. Se lo schema scelto ha un profilo JSON:
 
 - compare il riquadro **Collegamento del cliente**, in cui si sceglie il tipo:
-  - *API Flowtique*: ambiente (test o produzione), azienda, tipo di documento, stato da prelevare, prova di accesso;
+  - *API Flowtique*: ambiente (test o produzione), azienda, tipo di documento, stato da prelevare, orari di prelievo, prova di accesso;
   - *SFTP o cartella di rete*: percorso, nome dei file (es. `*.json`), prova di accesso;
 - la cartella intermedia va indicata uguale a quella del flusso nella console online, da cui `RX_GATEWAY` preleva il CSV. Se il flusso ne ha già una, come quelli Zamasport, si mantiene;
 - package, output, mail e pianificazione che valgono per i servizi restano quelli impostati nella console online;
 - un riepilogo **"Da riportare nella console online"** elenca cartella, maschera, colonne, separatore e formati, così l'operatore non li ricava a mano;
 - se dallo stesso collegamento arrivano documenti diversi, una regola li distingue: "considera solo i file dove `workflowCode` è `ASN01`".
 
-In una sezione **Elaborazioni JSON** si vedono documenti ricevuti e inviati, esito, motivo dello scarto o risposta di errore del cliente, e i pulsanti "Rielabora" e "Reinvia". Le credenziali non si inseriscono né si mostrano nella console.
+In una sezione **Elaborazioni JSON** il backoffice vede documenti ricevuti e inviati, esito, motivo dello scarto, campi non conformi allo swagger e risposta di errore del cliente. I comandi disponibili sono:
+
+- **Preleva ora:** avvia il prelievo delle bolle senza aspettare l'orario previsto;
+- **Rielabora** e **Reinvia:** ripetono l'operazione su un documento;
+- **Segna come gestito fuori sistema:** chiude un documento fermo che è stato corretto con il cliente per altra via, così i messaggi successivi della stessa bolla possono partire.
+
+Il backoffice deve poter aprire questa sezione. Le API JSON già scritte sono riservate ad Administrator e LocalAdmin: va verificato quale ruolo ha chi la userà (sezione 9.2, punto 21). Le credenziali non si inseriscono né si mostrano nella console.
 
 ---
 
@@ -346,14 +370,16 @@ Il convertitore ha due parti separate: il **collegamento**, che preleva il JSON,
 | 6. Conferma | **Non definita** | Probabilmente è il messaggio "Caricato", che può cambiare lo stato della bolla con `parentWorkflowStatusOnCreate` |
 
 - **La stessa bolla può arrivare più volte**, per esempio se il lease scade prima della conferma. Il registro delle elaborazioni la riconosce da `resourceId`, `sourceResourceKey` e impronta.
-- **Lease scaduto (410):** si crea un nuovo lease. **Stato cambiato (409):** la bolla si salta e si segnala, perché potrebbe essere stata annullata.
-- **`resourceId` e numeri di riga vanno conservati.** Il numero di riga è obbligatorio nella conta; il `resourceId` è, con ogni probabilità, il `parentResourceId` richiesto. Li salva il convertitore, così non servono colonne nuove nelle tabelle dei servizi DEM.
+- **Risposta 410, due casi diversi:** con `LEASE_EXPIRED` si crea un nuovo lease; con `RESOURCE_CONSUMED` la bolla risulta già elaborata, quindi non si riprova: si confronta con il registro delle elaborazioni e, se non c'è, si segnala. **Stato cambiato (409):** la bolla si salta e si segnala, perché potrebbe essere stata annullata.
+- **`resourceId` e numeri di riga.** Servono ai messaggi in uscita, ma non è ancora deciso chi li conserva:
+  - il **numero di riga** è obbligatorio nella conta e lo fornirà la procedura, se la bolla importata glielo passa in una colonna. In alternativa lo conserva il convertitore, come fa oggi il motore. Le due strade richiedono solo un profilo diverso;
+  - il **`resourceId`** serve solo se il cliente conferma che è il `parentResourceId`. In quel caso lo conserva il convertitore, perché la procedura non lo conosce.
 
 Regole importanti:
 
 - **Tutto o niente.** Se una riga è errata si scarta l'intero file: mai una bolla parziale (lato convertitore; per `RX_CORE` vedi prova 5).
-- **Polling e non notifiche.** Anche con le API è Codetex a interrogare il cliente: non serve esporre un servizio su Internet. Per le cartelle, `FileSystemWatcher` può perdere eventi quando il suo buffer si riempie, e in rete il buffer è limitato a 64 KB. Un controllo periodico recupera anche i file arrivati a servizio spento.
-- **Tempi.** Con i valori del catalogo di riferimento (130 s per le cartelle di rete, 100 s per `RX_CORE`) l'attesa massima è di circa 4 minuti, più l'intervallo del convertitore. I valori effettivi vanno letti nella configurazione della console online.
+- **Polling e non notifiche.** Anche con le API è Codetex a interrogare il cliente: non serve esporre un servizio su Internet. Le bolle si prelevano **un paio di volte al giorno, a orari configurabili, oppure a richiesta del backoffice**. Per le cartelle il controllo è periodico: `FileSystemWatcher` può perdere eventi quando il suo buffer si riempie, e in rete il buffer è limitato a 64 KB. Un controllo periodico recupera anche i file arrivati a servizio spento.
+- **Tempi.** Dopo il prelievo, con i valori del catalogo di riferimento (130 s per le cartelle di rete, 100 s per `RX_CORE`), l'attesa massima è di circa 4 minuti. I valori effettivi vanno letti nella configurazione della console online.
 - **Tipo di collegamento.** API, SFTP oppure rete Windows; SharePoint/OneDrive è escluso. Il tipo si sceglie sul singolo flusso, quindi clienti diversi possono usarne di diversi.
   - **Le API richiedono un connettore per piattaforma:** accesso e lease sono propri di Flowtique. Il connettore si riusa solo con clienti sulla stessa piattaforma; la mappatura dei campi resta generale.
   - **Per i clienti senza API è preferibile SFTP:** è adatto a scambi con l'esterno e separa gli accessi per cliente. La rete Windows va bene se la cartella è interna o in VPN.
@@ -377,7 +403,7 @@ package -> TX_CORE crea CSV -> TX_SENDER -> cartella intermedia -> Convertitore 
 
 Due impostazioni del flusso, da controllare nella console online, sono decisive: l'**Accodamento non deve essere "Append"** e ogni documento deve avere un **nome file diverso**. Altrimenti due documenti si mescolano o il secondo sovrascrive il primo. I nomi previsti per Zamasport contengono una chiave (es. `distinta_[key].csv`): va verificato che sia diversa per ogni documento. Su cartella, il JSON va consegnato con nome temporaneo e rinominato alla fine, così il cliente non legge file incompleti; se la consegna fallisce si riprova e si avvisa.
 
-**Invio tramite API.** Prima dell'invio il JSON si controlla con lo swagger. Poi conta la risposta:
+**Invio tramite API.** Prima dell'invio il JSON si controlla con lo swagger. Se un valore non è conforme il documento non parte, e il backoffice vede in Mercurio quale campo correggere. Poi conta la risposta:
 
 | Risposta | Comportamento |
 |---|---|
@@ -390,22 +416,22 @@ Due impostazioni del flusso, da controllare nella console online, sono decisive:
 
 Due regole ne derivano:
 
-- **`sourceResourceKey` va sempre inviata**, anche se facoltativa, e deve essere stabile e diversa per ogni documento: è ciò che evita i doppioni. Oggi il tracciato non lo garantisce tra caricato e conte (sezione 3.5, punto 1).
-- **I messaggi della stessa bolla partono in ordine:** caricato, conte parziali, conta totale. Se uno si ferma, i successivi della stessa bolla attendono. Caricato e conte arrivano da cartelle diverse: il convertitore li collega tramite il numero della bolla mittente, presente in entrambi.
+- **`sourceResourceKey` va sempre inviata**, anche se facoltativa, e deve essere stabile e diversa per ogni documento: è ciò che evita i doppioni. La fornisce la procedura Oracle (sezione 3.5, punto 1).
+- **I messaggi della stessa bolla partono in ordine:** caricato, conte parziali, conta totale. Se uno si ferma, i successivi della stessa bolla attendono, finché viene corretto o segnato come gestito fuori sistema. Caricato e conte arrivano da cartelle diverse: il convertitore li collega tramite il numero della bolla mittente, presente in entrambi. L'ordine e il campo di collegamento sono impostazioni del flusso, non regole scritte nel codice.
 
 La conversione è più complessa dell'entrata, perché da righe piatte bisogna ricostruire l'albero. Il file di esempio del cliente diventa il modello e l'operatore indica:
 
 - quale colonna riempie ogni valore, oppure se è fisso (`"workflowCode": "REC01"`);
 - per ogni elenco, quali colonne identificano un elemento (nella conta: articolo, poi pezza);
 - per gli attributi codice/valore, quali codici scrivere;
-- quali valori recuperare dalla bolla importata (`resourceId`, numero di riga), salvati dal convertitore;
+- quali valori recuperare dalla bolla importata, se non arrivano dalla procedura (sezione 6.1);
 - quali valori sono la somma delle righe di dettaglio: `receivedQuantity` è il totale delle pezze sottostanti (nell'esempio 15 + 5 = 20);
 - come tradurre i valori sì/no in `true` e `false` (es. `DIS_SALDO` in `completed`);
 - come trattare un valore vuoto: omesso, `null` o `""`.
 
-**Una pezza cliente può diventare più pezze Codetex.** Nella conta la pezza cliente (`skuCode`) raccoglie quindi più IDCDX, ciascuno con i propri metri. Nello spedito invece `skuCode` è direttamente l'IDCDX. Per le bolle da fornitore la pezza cliente può essere fittizia (sezione 3.6).
+**Una pezza cliente può diventare più pezze Codetex.** Nella conta la pezza cliente (`skuCode`) raccoglie quindi più IDCDX, ciascuno con i propri metri. Nello spedito invece `skuCode` è direttamente l'IDCDX. Vale allo stesso modo per le bolle da fornitore, dove la pezza cliente è fittizia e la pezza univoca è l'IDCDX.
 
-Testo e numero vanno mantenuti come nell'esempio (`"companyCode": "01"` è testo, `"priority": 3` è un numero). Valori come `completed` parziale/totale o la scelta tra `doc` e `doc_item` sono decisioni gestionali: devono arrivare dal package, non dal convertitore. Per la conta è già così: il package fornisce `DIS_SALDO`. La somma dei metri è l'unico calcolo affidato al convertitore, perché non richiede decisioni.
+Testo e numero vanno mantenuti come nell'esempio (`"companyCode": "01"` è testo, `"priority": 3` è un numero). Valori come `completed` parziale/totale, giudizio, causale, magazzini, tipo di movimento dei resi o la scelta tra `doc` e `doc_item` sono decisioni gestionali: devono arrivare dal package, non dal convertitore. Per la conta è già così: il package fornisce `DIS_SALDO`. La somma dei metri è l'unico calcolo affidato al convertitore, perché non richiede decisioni.
 
 ### 6.3 Due cataloghi separati e formato del CSV
 
@@ -424,17 +450,22 @@ I due cataloghi non si aggiornano a vicenda e lo stesso id può indicare flussi 
 
 In Mercurio l'operatore vede "JSON", ma in `MRC_SCHEMI` lo schema è salvato come CSV e il profilo sta in tabelle nuove. Il motivo principale non è più il rischio che `RX_CORE` legga un formato sconosciuto, perché non usa quelle tabelle. Restano due ragioni: lo schema in Mercurio corrisponde così a quello da creare online, e non andrà convertito se un giorno Oracle sostituirà il SQL Server.
 
-| Tabella nuova (nomi indicativi) | Contenuto |
-|---|---|
-| `MRC_JSONPROFILI` | schema collegato, direzione, versione, stato, file di esempio, regola delle righe, regola di riconoscimento, formato del CSV |
-| `MRC_JSONREGOLE` | per ogni campo: percorso, collegamento, condizione, valore predefinito, conversione |
-| `MRC_JSONCANALI` | per ogni flow data: tipo di collegamento, indirizzo o cartella, ambiente, filtri (azienda, stato) o maschera, cartelle di lavoro, riferimento alle credenziali |
-| `MRC_JSONELABORAZIONI` | direzione, file, impronta, chiave documento, `resourceId`, esito, risposta del cliente, tentativi, errori, CSV collegato |
-| `MRC_JSONRIFERIMENTI` | per ogni bolla importata: `resourceId`, numero bolla, codice pezza, numero di riga. Serve ai messaggi in uscita |
+| Tabella | Contenuto | Quando |
+|---|---|---|
+| `MRC_JSONPROFILI` | nome, direzione, schema CSV collegato, note, stato | Blocco 4 |
+| `MRC_JSONVERSIONI` | versioni di ogni profilo: documento JSON completo con tutte le regole, impronta, stato (bozza, attiva, archiviata), contratto da rispettare | Blocco 4 |
+| `MRC_JSONCONTRATTI` | swagger dei clienti, uno per versione | Blocco 4 |
+| `MRC_JSONCANALI` | per ogni flow data: tipo di collegamento, indirizzo o cartella, ambiente, filtri (azienda, stato) o maschera, orari di prelievo, cartelle di lavoro, riferimento alle credenziali | Blocchi 6-7 |
+| `MRC_JSONELABORAZIONI` | direzione, file, impronta, chiave documento, `resourceId`, esito (compreso "gestito fuori sistema"), risposta del cliente, tentativi, errori, CSV collegato | Blocco 6 |
+| `MRC_JSONRIFERIMENTI` | per ogni bolla importata: `resourceId`, numero bolla, codice pezza, numero di riga. Serve ai messaggi in uscita | **Da confermare:** non serve se `parentResourceId` è il numero bolla e il numero di riga arriva dalla procedura |
 
 Il percorso non può stare nel "Nome sorgente" del campo: la console accetta 50 caratteri ([CatalogServices.cs:67](../src/Dem.Anagrafiche/Catalog/CatalogServices.cs)), e un solo testo non descrive collegamenti e condizioni.
 
-La creazione delle tabelle va fatta con uno script approvato, non dal programma, come già avvenuto per quelle del monitoraggio. Va eseguita dopo aver provato il modello del profilo in entrambe le direzioni (sezione 8), per non doverle rifare.
+**Perché non c'è più una tabella delle regole.** La prima versione dell'analisi prevedeva `MRC_JSONREGOLE`, con una riga per campo. Un profilo in uscita è però un albero di oggetti ed elenchi, che in righe non si rappresenta bene. Ogni versione viene quindi salvata intera, come documento JSON.
+
+**Come funzionano le versioni.** Si modifica solo la bozza. Attivandola, la versione precedente viene archiviata e resta consultabile; per tornare indietro la si riprende come nuova bozza. Una bozza incompleta si può salvare, ma non attivare. Se due operatori modificano lo stesso profilo, il secondo salvataggio viene rifiutato.
+
+Le tabelle del blocco 4 si creano con `docs/proposta-tabelle-profili-json-oracle.sql`, da eseguire a mano: il programma non crea né modifica tabelle. Le altre avranno uno script proprio, insieme al blocco che le usa.
 
 ### 6.4 Scelte tecnologiche
 
@@ -445,7 +476,7 @@ La creazione delle tabelle va fatta con uno script approvato, non dal programma,
 | Regole | Modello proprio e strutturato, non testo JSONPath | Copre i sei casi, si valida e si mostra in italiano. JSONPath standard non collega due elenchi tra loro. La libreria `JsonPath.Net` dalla 3.0 prevede inoltre una quota di mantenimento |
 | Convertitore | `BackgroundService` come servizio Windows | Non dipende dai riavvii dell'API; in caso di errore grave Windows può riavviarlo |
 | Chiamate API | `HttpClient` di .NET, un connettore per piattaforma | Nessuna libreria esterna. I nuovi tentativi seguono le regole della sezione 6.2, non un automatismo generico |
-| Controllo dei messaggi in uscita | Validazione con lo swagger salvato nel profilo | Segnala l'errore prima dell'invio. Libreria da scegliere |
+| Controllo dei messaggi in uscita | Validazione con lo swagger, tramite un verificatore interno (`JsonContract`) | Segnala l'errore prima dell'invio, senza dipendenze esterne. Ogni versione del profilo indica il contratto e lo schema da rispettare. Senza contratto il profilo si può attivare, perché non tutti i clienti hanno uno swagger, ma compare un avviso |
 | JSON originale in Oracle | `BLOB` con vincolo `IS JSON` | È l'indicazione Oracle per la 19c. In alternativa resta solo su file |
 | SFTP (clienti senza API) | Libreria `SSH.NET` | Supporta la verifica dell'impronta del server. Compatibilità con .NET 10 da confermare all'adozione |
 | Credenziali | Rete Windows: account di servizio. SFTP: chiave privata, una per cliente. API: utente, password, `client_id` e `client_secret`, distinti per test e produzione. Tutte protette sul server | Nelle tabelle nuove si salva solo il riferimento. Password, chiavi e token non compaiono mai nei log |
@@ -456,13 +487,13 @@ La creazione delle tabelle va fatta con uno script approvato, non dal programma,
 |---|---|
 | Nuovo `src/Dem.Json` | Analisi degli esempi, proposte, conversione nei due sensi. Nessuna dipendenza da Oracle o web |
 | Nuovo `src/Dem.JsonBridge` | Il convertitore, con un'interfaccia comune per i collegamenti, il collegamento a cartella e il connettore Flowtique |
-| `Dem.Anagrafiche/Catalog` | Modelli e validazioni del profilo |
-| `Dem.Infrastructure.Oracle` | Le cinque tabelle. La copia di uno schema deve copiare anche il profilo |
+| `Dem.Anagrafiche/JsonProfiles` | Modelli, versioni e validazioni del profilo |
+| `Dem.Infrastructure.Oracle` | Le tabelle della sezione 6.3. La copia di uno schema non copia da sola il profilo: la procedura guidata dovrà proporla (blocco 5) |
 | `Dem.Api` | Endpoint per analisi, anteprima, profilo ed elaborazioni |
 | `schemas-screen.tsx`, `flows-screen.tsx` | Procedura guidata, riquadro collegamento, elenco elaborazioni. Conviene creare componenti separati: i due file sono già lunghi |
 | `tests/` | Gli esempi aggiornati allo swagger, i casi di errore e un server simulato con le risposte previste (201, 400, 403, 409, 410) come test automatici |
 
-**Regola di progetto:** `Dem.Json` non contiene nomi, codici o eccezioni di un cliente. Ciò che cambia tra clienti sta nel profilo; ciò che cambia tra piattaforme sta nel connettore.
+**Regola di progetto:** `Dem.Json` non contiene nomi, codici o eccezioni di un cliente. Ciò che cambia tra clienti sta nel profilo; ciò che cambia tra piattaforme sta nel connettore; le decisioni gestionali stanno nelle procedure Oracle.
 
 ---
 
@@ -477,12 +508,12 @@ La creazione delle tabelle va fatta con uno script approvato, non dal programma,
 | **Il cliente cambia formato** | I campi nuovi generano un avviso; un campo obbligatorio sparito blocca il file. Nuova versione del profilo, la precedente resta consultabile |
 | **Campi della bolla abbinati per ipotesi.** Lo swagger non dice dove siano ordine, stagione e pesi | Nessun abbinamento senza conferma del cliente e una bolla reale |
 | **Bolla riproposta o persa** se il lease scade o la conferma parte troppo presto | JSON archiviato prima della conversione, registro dei doppioni, momento della conferma da concordare |
-| **Conte non abbinate dal cliente**, se la pezza cliente fittizia è generata da Codetex | Chiarire chi la genera (domanda 30) prima di attivare le conte sulle bolle da fornitore |
-| **Conta o fattura errata già inviata.** Non esistono chiamate di modifica o annullamento | Procedura di correzione da concordare. Primo periodo con invio manuale approvato dall'operatore |
-| **Conta rifiutata come doppione**, perché caricato e conte usano la stessa chiave | Chiave diversa per ogni documento, controllata prima dell'invio |
-| **Conta attribuita alla riga sbagliata della bolla** | Numero di riga preso dalla bolla importata, non un progressivo |
+| **Valore conforme ma sbagliato.** Lo swagger controlla la forma, non il significato: un giudizio `Z`, un magazzino scambiato o una riga sbagliata passano il controllo | La correttezza dipende da procedure Oracle e backoffice. Mercurio mostra i valori inviati e la risposta del cliente |
+| **Conta o fattura errata già inviata.** Non esistono chiamate di modifica o annullamento | Correzione fuori sistema; in Mercurio il documento si segna come gestito. Primo periodo con invio manuale approvato dall'operatore |
+| **Conta rifiutata come doppione**, se caricato e conte usano la stessa chiave | Chiave diversa per ogni documento, fornita dalla procedura e controllata prima dell'invio |
+| **Conta attribuita alla riga sbagliata della bolla** | Usare il `lineNumber` della bolla, non un progressivo. Va deciso come farlo arrivare alla procedura (sezione 9.2, punto 18) |
 | **Valori in uscita moltiplicati per 100.** I vecchi tracciati lo prevedevano per metri, restringimento e accorciamento | Verificare che i nuovi package scrivano il valore reale (es. 15, non 1500) |
-| **Spedizione con pezze di ubicazioni diverse.** Il messaggio prevede una sola origine e una sola destinazione | Un messaggio per ogni origine, oppure documento fermo in attesa di decisione |
+| **Spedizione con pezze di ubicazioni diverse.** Il messaggio prevede una sola origine e una sola destinazione | La suddivisione spetta alla procedura. Se un CSV contiene ubicazioni diverse, il convertitore lo ferma con un errore |
 | **Invio di prova in produzione** | Ambienti distinti, con indirizzo e credenziali separati e ambiente ben visibile a video |
 | **Swagger aggiornato dal cliente** (oggi V1) | Versione dello swagger registrata nel profilo; confronto a ogni nuova versione |
 | **Stesso documento inviato due volte** | Contenuto identico: ignorato. Stessa chiave ma contenuto diverso: fermo in attesa di decisione |
@@ -504,21 +535,43 @@ Ordine aggiornato il 29/12/2026, per procedere mentre si attendono le risposte d
 | 4. Profili | Tabelle Oracle e API, con versioni e copia | Medio | Un profilo si salva, si duplica e si riapre identico |
 | 5. Procedura guidata | Schermata Schemi e riepilogo per la console online | Grande | Un operatore che non conosce il JSON configura una bolla da solo |
 | 6. Convertitore | Servizio Windows con cartella di rete: archivio, doppioni, ripresa | Medio-grande | Un file passa da JSON a CSV una sola volta, anche dopo un riavvio |
-| 7. Connettore Flowtique | Prenotazione, scarico, invio ed errori, su server simulato | Medio-grande | Supera tutte le risposte previste dallo swagger |
-| 8. Elaborazioni JSON | Esiti, rielaborazione, approvazione degli invii | Medio | L'operatore vede e sblocca un documento fermo |
-| 9. Attivazione Zamasport | Profili definitivi e prove sul server di test, prima la bolla e poi gli invii | Medio | Una bolla reale arriva nel sistema e il cliente valida i messaggi ricevuti |
+| 7. Connettore Flowtique | Prenotazione, scarico, invio ed errori, su server simulato. Prelievo a orari e a richiesta | Medio-grande | Supera tutte le risposte previste dallo swagger |
+| 8. Elaborazioni JSON | Esiti ed errori di conformità, rielaborazione, "Preleva ora", chiusura manuale, approvazione degli invii | Medio | Il backoffice vede e sblocca un documento fermo |
+| 9. Attivazione Zamasport | Profili definitivi e prove sul server di test: prima la bolla, poi caricato, conte e spedito. Le fatture seguono, dopo la call dedicata | Medio | Una bolla reale arriva nel sistema e il cliente valida i messaggi ricevuti |
 | 10. Estensioni | SFTP, importazione del tracciato Excel, sinonimi | Variabile | Secondo necessità |
 
-**Cosa può partire subito.** I blocchi 1-8 si possono sviluppare senza le risposte del cliente. Hanno però condizioni interne: il blocco 4 richiede l'approvazione delle tabelle; il blocco 6 richiede gli esiti delle prove della sezione 4.1 prima di essere considerato concluso. Il blocco 9 aspetta il cliente e il flusso CSV nella console online.
+**Stato al 30/12/2026.** Blocchi 1, 2 e 3 realizzati in `src/Dem.Json`, con i test in `tests/Dem.Json.Tests`. Blocco 4 realizzato e provato su Oracle:
+
+- la bolla costruita sul tracciato V2 produce il CSV atteso. Legge ancora sette dati da `skuAdditionalAttribute`, che lo swagger non prevede: non è quindi il profilo definitivo;
+- i due esempi di bolla del repository vengono fermati: `skuCode` supera i 10 caratteri e, nella versione conforme allo swagger, manca anche l'ordine;
+- altri quattro formati, inventati e diversi tra loro, funzionano cambiando solo il profilo;
+- in uscita, sei CSV scritti a mano con le colonne del tracciato (alcune del fatturato sono ipotizzate) ridanno i sei messaggi di esempio conformi e superano il controllo con lo swagger. I CSV non arrivano da package o `TX_CORE`;
+- la bolla conserva `resourceId` e numero di riga, e la conta li riprende. Se una bolla contiene lo stesso codice pezza su due righe, la conta di quella pezza viene fermata: il numero di riga sarebbe ambiguo;
+- il controllo dello swagger è interno, senza librerie esterne. Segnala anche le proprietà che il contratto non descrive e rifiuta un contratto con regole non gestite;
+- i blocchi 1-3 sono stati riesaminati il 29/12/2026. Il controllo dello swagger dà gli stessi giudizi di un validatore indipendente (`ajv`) su 21.000 documenti alterati. Nel resto del motore sono stati trovati e corretti diversi casi in cui un dato poteva andare perso o cambiare senza avviso: ognuno ha un test in `SilentLossTests` o `ContractTests`;
+- **attenzione ai formati di data del tracciato:** `ddmmYYYY` va scritto `ddMMyyyy`. In .NET `mm` indica i minuti; il motore ora rifiuta il formato e lo spiega;
+- la chiave del documento e il nome del file CSV fanno parte del profilo, e sono obbligatori per attivarlo;
+- le API dei profili (`/api/json-profiles`) e dei contratti (`/api/json-contracts`) sono riservate ad Administrator e LocalAdmin. I test automatici usano un archivio in memoria;
+- lo script delle tabelle è stato eseguito il 30/12/2026 (Oracle 18c). I salvataggi reali sono stati provati lo stesso giorno: i 12 profili di prova tornano identici, e funzionano versioni, copia, ripristino, salvataggi contemporanei di due operatori e annullamento di una scrittura interrotta. Nelle tabelle restano solo righe di prova, inserite da `prova-json` e segnate come eliminate.
+
+**Allineamento alle risposte del 30/12/2026.** Il motore di conversione non è cambiato. Sono stati aggiornati i profili di prova, i test e gli esempi conformi:
+
+- bolla: la riga ordine non è più un campo a sé e la pezza fornitore resta vuota;
+- conte: giudizio `T`, `S`, `R`, con un restringimento e un accorciamento negativi;
+- spedito: destinazione letta dal CSV. I nomi delle due colonne sono inventati, in attesa di quelli della vista.
+
+Un profilo in uscita senza contratto ora riporta un avviso (`warnings`) quando si crea, si salva, si riapre o si controlla. Non blocca l'attivazione. La procedura guidata (blocco 5) dovrà mostrarlo prima della conferma.
+
+**Cosa può partire subito.** I blocchi 1-8 si possono sviluppare senza le risposte del cliente. Hanno però una condizione interna: il blocco 6 richiede gli esiti delle prove della sezione 4.1 prima di essere considerato concluso. Il blocco 9 aspetta il cliente e il flusso CSV nella console online.
 
 **Come si gestiscono le risposte mancanti:**
 
 | Risposta attesa | Dove incide |
 |---|---|
-| Posizione di ordine, riga ordine e altri dati della bolla; tipo e codici degli attributi; `priority`; unità di misura; `parentResourceId` | Solo profilo |
-| `workflowStatus` da filtrare, indirizzi, credenziali, frequenza | Solo configurazione del collegamento |
-| Risposta del login, conferma della bolla importata, correzioni e annullamenti | Possibile codice, ma solo nel connettore Flowtique |
-| Bolle da fornitore e pezza fittizia | Profilo e package di caricamento bolle, non il motore |
+| Posizione di ordine e altri dati della bolla; `bonificoConcesso` e `cimossa`; `priority`; unità di misura; `parentResourceId` | Solo profilo, se l'ordine arriva già unito alla riga. Se fossero due campi separati, il motore dovrebbe imparare a unirli, oppure lo farebbe il package |
+| `workflowStatus` da filtrare, indirizzi, credenziali | Solo configurazione del collegamento |
+| Risposta del login, conferma della bolla importata | Possibile codice, ma solo nel connettore Flowtique |
+| Regole delle fatture (call dedicata) | Profilo e package del fatturato, non il motore |
 
 Nessun valore ipotizzato va attivato: finché manca la risposta, il profilo Zamasport resta in bozza.
 
@@ -534,89 +587,95 @@ Limite da dichiarare: "qualsiasi JSON" significa qualsiasi struttura riconducibi
 
 ### 9.1 Per Zamasport / Flowtique
 
-Mail inviata al cliente il 28/12/2026, in attesa di risposta. La numerazione qui sotto è quella di questo documento e non coincide con i punti della mail.
+Il 30/12/2026 il responsabile ha risposto alla lista di domande. Quelle che richiedono il cliente gli sono state inviate via mail; le altre sono chiuse o si trattano internamente. La numerazione è quella originale di questo documento, richiamata anche dal `LEGGIMI.md` degli esempi, e non coincide con i punti della mail.
 
-**A. Dati della bolla (bloccanti per il profilo)**
-1. Dove arrivano bonifico, peso lineare, peso pezza, peso GM2, altezza, stagione e ordine, ora che `skuAdditionalAttribute` non è previsto?
-2. In quale campo arriva la riga ordine?
-3. Quali campi sono sempre valorizzati?
-4. La data bolla è sempre quella del documento `git_reference`?
-5. `style` e `color` valgono sia per il fornitore sia per il cliente? Esiste un codice pezza del fornitore?
-6. Lunghezza massima di `skuCode`; unità e decimali di metri, pesi, altezza e bonifico.
+**A. In attesa del cliente**
 
-**B. Prelievo delle bolle**
+| N. | Domanda |
+|---|---|
+| 1 | Dove arrivano ordine (obbligatorio), stagione, bonifico, peso pezza, altezza, peso lineare e peso GM2, ora che `skuAdditionalAttribute` non è previsto? |
+| 7 | Quale `workflowStatus` va filtrato: `READY_FOR_CONSUMER` o `READY_TO_RECEIVE`? |
+| 8 | Come si conferma una bolla importata? Cosa succede se il lease scade prima? |
+| 10 | `resourceId` è solo numerico o del tipo `r_123`? |
+| 11 | `parentResourceId` è il `resourceId` ricevuto o il numero bolla? Il tracciato e gli esempi usano il numero bolla, lo swagger fa pensare al primo |
+| 13 | Valori di `workflowStatus` e `parentWorkflowStatusOnCreate` per caricato, conta parziale e conta totale |
+| 14 | `bonificoConcesso` e `cimossa` vanno inviati nelle conte? Il resto della domanda è chiuso (sezione 3.5, punti 5, 9 e 10) |
+| 20 | `priority`: 10 non è ammesso. Quale valore, oppure si omette? |
+| 23 | `mode=insert` è confermato? È già il valore predefinito dello swagger |
+| 24 | `baseUrl` di test e produzione, eventuali VPN o IP da autorizzare |
+| 25 | Credenziali per ogni ambiente, tramite canale sicuro |
+| 26 | Risposta del login: nome del token, durata, rinnovo, errore a token scaduto |
+| 28 | Una bolla reale conforme allo swagger, con più righe; un esempio di bolla da fornitore, se ha una struttura diversa; bolle di prova sul server di test |
 
-7. Quale `workflowStatus` va filtrato?
-8. Come si conferma una bolla importata? Cosa succede se il lease scade prima?
-9. Come arrivano correzioni e annullamenti? `resourceId` e `sourceResourceKey` restano uguali?
-10. `resourceId` è solo numerico o del tipo `r_123`?
+**B. Senza risposta, da assegnare**
 
-**C. Caricato e Controllato**
+Il punto della mail sui formati non ha avuto risposta e non risulta tra quelli da inviare al cliente.
 
-11. `parentResourceId` è il `resourceId` ricevuto o il numero bolla? Il tracciato e gli esempi usano il numero bolla, lo swagger fa pensare al primo.
-12. Nel "Caricato" si invia un elenco righe vuoto?
-13. Valori di `workflowStatus` e `parentWorkflowStatusOnCreate` per caricato, conta parziale e conta totale.
-14. Elenco definitivo degli attributi di conta, con tipo (testo o numero), obbligatorietà, unità e valori ammessi. `bonificoConcesso` e `cimossa` vanno inviati? Per il giudizio l'esempio riporta `Z`, mentre il vecchio tracciato prevedeva `T`, `S`, `R`.
+| N. | Domanda |
+|---|---|
+| 6 | Lunghezza massima di `skuCode`; unità e decimali di metri, pesi, altezza e bonifico |
+| 21 | Codici delle unità di misura (es. `MT`) |
 
-**D. Spedito**
+**C. Da trattare nella call sulle fatture**
 
-15. Confermate che `WHSCDX` / `MGCDXCDXCHK` è la destinazione e che l'origine è il plant/location ricevuto con la bolla?
-16. Nello spedito inviamo come `skuCode` il codice pezza Codetex (IDCDX), lo stesso comunicato nella conta come numero di serie. Va bene?
-17. In `movementReason` inviamo la causale del DDT (in passato 8, oppure 11 per i resi). Va bene? Per i resi cambiano `movementType` o destinazione?
+| N. | Domanda |
+|---|---|
+| 18 | Quando usare `doc` e quando `doc_item`? `doc` = codice distinta e `item` = codice pezza Codetex? Per le fatture in economia si può omettere `costAssignmentDetails`, che lo swagger non rende obbligatorio? |
+| 19 | `referenceDocuments` va inviato? Con quali tipi? |
 
-**E. Fatturato**
+Nella stessa call: codici dei servizi (`serviceCode`) con transcodifica a carico del cliente, e note di testata e di riga, non previste dallo swagger.
 
-18. Quando usare `doc` e quando `doc_item`? Confermate `doc` = codice distinta e `item` = codice pezza Codetex? Per le fatture in economia si può omettere `costAssignmentDetails`, che lo swagger non rende obbligatorio?
-19. `referenceDocuments` va inviato? Con quali tipi?
+**D. Chiuse il 30/12/2026**
 
-**F. Regole comuni**
-
-20. `priority`: 10 non è ammesso. Quale valore, oppure si omette?
-21. Codici delle unità di misura.
-22. Come si corregge o annulla un documento già inviato?
-23. `mode=insert` è confermato?
-
-**G. Accessi e prove**
-
-24. `baseUrl` di test e produzione, eventuali VPN o IP da autorizzare.
-25. Credenziali per ogni ambiente, tramite canale sicuro.
-26. Risposta del login: nome del token, durata, rinnovo, errore a token scaduto.
-27. Limiti di chiamate e frequenza di interrogazione consigliata.
-28. Esempi JSON aggiornati allo swagger, almeno una bolla reale con più righe e bolle di prova sul server di test.
-
-**H. Bolle da fornitore** (aggiunte dopo la mail interna)
-
-29. Da quale campo si riconosce una bolla che arriva direttamente dal fornitore?
-30. Per queste bolle `skuCode` contiene un codice reale o fittizio? Chi lo genera?
-31. Nella conta possiamo riportare più pezze Codetex sotto lo stesso `skuCode`, ciascuna con il proprio numero di serie e i propri metri?
+| N. | Argomento | Risposta |
+|---|---|---|
+| 2 | Riga ordine | Unita all'ordine in `BAU_MATORDINE` |
+| 3 | Campi sempre valorizzati | Gli obbligatori li decide lo schema |
+| 4 | Data bolla da `git_reference` | Lo decide lo schema |
+| 5 | Articolo e colore, codice pezza del fornitore | Articolo e colore: lo decide lo schema. Pezza fornitore: se è vuota, la procedura usa la pezza cliente |
+| 9, 22 | Correzioni e annullamenti, ricevuti o inviati | Si procede fuori sistema |
+| 12 | Caricato con elenco righe vuoto | Decide lo swagger, che ammette l'elenco vuoto ma non la sua assenza. Un valore non conforme è un errore visibile al backoffice |
+| 15 | Magazzini dello spedito | Il valore arriva dalla vista Oracle |
+| 16, 17 | Codice pezza, causale e resi nello spedito | Gestiti dalla procedura Oracle. La causale è `DDT_CAUSALE` |
+| 27 | Frequenza di interrogazione | Un paio di volte al giorno, oppure a richiesta del backoffice |
+| 29 | Riconoscere le bolle da fornitore | Non serve: il fornitore lo inserisce il backoffice nel cast del carico |
+| 30 | `skuCode` nelle bolle da fornitore | È fittizio e va comunque in `BAU_MATPEZZACLIENTE`. Lo spacchetta il backoffice |
+| 31 | Più pezze Codetex sotto lo stesso `skuCode` | Sì: la pezza cliente si riporta su tutti gli IDCDX |
 
 ### 9.2 Interne
 
+I punti chiusi restano in elenco per non cambiare la numerazione.
+
 1. **Elenco dei servizi fatturati** (codice, descrizione, unità di misura): il cliente lo sta aspettando. A carico di Walter e Giancarlo, con il listino.
-2. Lunghezza di `PEZZA CLIENTE` nello schema e nelle tabelle di destinazione: 10 caratteri non bastano.
+2. **Lunghezza di `PEZZA CLIENTE`** nello schema e nelle tabelle di destinazione: con 10 caratteri le bolle con codici da 13, come negli esempi, verrebbero scartate.
 3. I nuovi package forniscono tutte le colonne richieste dallo swagger, compresa l'unità di misura dello spedito? I valori sono reali o moltiplicati per 100?
 4. Quando una bolla si considera importata: alla consegna del CSV o alla fine del package? Da qui dipende la conferma al cliente.
 5. Il server del convertitore può raggiungere Internet in HTTPS? Chi custodisce le credenziali?
 6. Disponibilità del sorgente dei servizi DEM (utile, non bloccante).
 7. Chi autorizza un flusso di prova nella console online, per la sezione 4.1?
 8. Chi autorizza le nuove tabelle nel database Oracle di Mercurio e l'installazione del servizio?
-9. Il BEM è lo stesso per caricato e conte della stessa bolla? Se sì, quale chiave si usa per ogni conta?
+9. *Chiuso:* ogni documento ha la propria chiave, fornita dalla procedura.
 10. Quando sarà disponibile la vista da cui dipende il package della fatturazione? (Walter)
 11. Quando si sostituisce lo schema nei flussi caricato, controllato e spedito?
-12. Pezza fornitore mancante: si usa la pezza cliente o un progressivo?
-13. Un DDT può contenere pezze di plant o location diversi?
+12. *Chiuso:* se la pezza fornitore è vuota si usa la pezza cliente.
+13. Un DDT può contenere pezze di plant o location diversi? Se sì, la procedura deve produrre un documento per ogni origine.
 14. Schemi e flussi Zamasport indicati come "fatti" sono nella console online o solo in Mercurio?
 15. Chi configura i flussi CSV nella console online e chi li aggiorna se cambia un tracciato?
 16. Quando sarà attiva la copia periodica dal SQL Server? Serve per mostrare l'esito finale delle bolle.
-17. La pezza cliente fittizia è generata da Codetex o arriva dal cliente? Lo spacchettamento è confermato?
+17. *Chiuso:* la pezza cliente fittizia arriva in `skuCode` e la spacchetta il backoffice.
+18. **Come arriva alla procedura il numero di riga della bolla?** Il tracciato non ha un campo per `lineNumber`. Si può aggiungere una colonna al CSV della bolla, che package e tabella devono salvare, oppure lasciare che lo conservi il convertitore.
+19. **L'ordine del cliente contiene già la riga?** Se arrivano in due campi separati, vanno uniti: oggi il motore non lo fa.
+20. **Per i resi cambia `movementType`?** Se sì, la procedura deve fornirlo in una colonna del CSV dello spedito.
+21. **Quale ruolo ha in Mercurio chi controlla gli errori JSON?** Le API attuali sono riservate ad Administrator e LocalAdmin.
+22. Quando si tiene la call sulle fatture?
 
 ### 9.3 Chiuse con swagger, mail e tracciato
 
 - **SFTP o rete Windows per Zamasport:** nessuno dei due, si usano le API.
 - **`REC01`, `MOV01` e fatture sono tutti in uscita:** confermato. Il codice delle fatture è `INV01`.
 - **Struttura della bolla:** i blocchi stanno dentro `item`.
-- **Codice della singola pezza:** è l'IDCDX, generato da Codetex. Resta da confermarne l'uso nello spedito (domanda 16).
-- **Conta parziale o totale:** lo decide il package, tramite `DIS_SALDO`.
+- **Codice della singola pezza:** è l'IDCDX, generato da Codetex.
+- **Conta parziale o totale:** lo decide il package, tramite `DIS_SALDO`. Ogni messaggio riporta solo le pezze di quella conta, sempre a cura della procedura.
 
 ---
 
@@ -629,7 +688,7 @@ Mail inviata al cliente il 28/12/2026, in attesa di risposta. La numerazione qui
 - Le API di Flowtique: il server non è ancora disponibile. Swagger e valori della mail sono stati controllati solo sulla carta.
 - La corrispondenza tra swagger e bolle reali: nessuna bolla conforme è stata ancora ricevuta.
 - Package, flussi e cartelle indicati come fatti nel tracciato: lo stato è quello scritto nell'Excel. Non è stato controllato nemmeno se forniscono tutti i dati richiesti.
-- La conversione in uscita: valutata sui file di esempio, non provata.
+- La conversione in uscita con dati reali: è realizzata e provata su CSV scritti a mano, non su file prodotti dai package o da `TX_CORE`.
 
 ## Fonti
 
@@ -637,6 +696,7 @@ Mail inviata al cliente il 28/12/2026, in attesa di risposta. La numerazione qui
 - Mail del cliente con i valori di configurazione
 - Tracciati di interscambio Zamasport V2, file Excel completo (salvato il 24/12/2026)
 - Mail interna sulla ripartizione delle attività (fine dicembre 2026)
+- Risposte del responsabile alla lista di domande per il cliente (30/12/2026)
 - [Guida al monitoraggio dei flussi](guida-integrazione-data-flow-monitoring.md), 28/12/2026, per i due database e le tabelle delle trasmissioni
 - [Novità delle librerie .NET 10](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries)
 - [JsonDocument.Parse](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsondocument.parse?view=net-11.0)
