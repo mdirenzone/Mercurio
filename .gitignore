@@ -11,3 +11,9 @@ appsettings.*.local.json
 appsettings.Development.local.json
 src/Dem.Api/App_Data/console-options.json
 *.pfx
+
+# Log dell'applicazione: restano sul disco, mai nel repository.
+# Non usare "Logs/": src/Dem.Api/Logs contiene codice.
+application-logs/
+FILE_LOG_*.txt
+*.log
